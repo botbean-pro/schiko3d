@@ -1,0 +1,115 @@
+.hero {
+  --wave-h: 80px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: max(620px, 100svh);
+  padding: calc(var(--nav-h) + 24px) 20px calc(var(--wave-h) + 72px);
+  overflow: hidden;
+  background: var(--c-sky);
+}
+
+/* Big soft shapes in the background. */
+.hero__blob {
+  position: absolute;
+  color: var(--c-sky-soft);
+  pointer-events: none;
+}
+.hero__blob--a {
+  top: -14%;
+  left: -10%;
+  width: max(420px, 48vw);
+}
+.hero__blob--b {
+  top: 34%;
+  right: -14%;
+  width: max(340px, 40vw);
+}
+.hero__blob--c {
+  bottom: 4%;
+  left: 26%;
+  width: max(180px, 18vw);
+  color: rgb(255 255 255 / 0.45);
+}
+
+/* The physics area stops above the wave so nothing hides under it. */
+.hero .hero__float {
+  inset: var(--nav-h) 0 var(--wave-h) 0;
+  z-index: 1;
+}
+
+.hero__content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  text-align: center;
+  /* Let clicks pass through to floating items, except on the button. */
+  pointer-events: none;
+}
+.hero__cta {
+  pointer-events: auto;
+  margin-top: 8px;
+}
+
+.hero__tagline {
+  max-width: 34ch;
+  font-size: clamp(1.125rem, 2vw, 1.375rem);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--c-text);
+}
+
+.hero__hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--wave-h) + 18px);
+  z-index: 2;
+  width: max-content;
+  max-width: calc(100% - 40px);
+  padding: 10px 20px;
+  transform: translateX(-50%);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--c-text);
+  pointer-events: none;
+  --sq-fill: rgb(255 255 255 / 0.72);
+}
+
+/* Phones and tablets get the touch wording. */
+.hero__hint-touch {
+  display: none;
+}
+@media (hover: none) {
+  .hero__hint-mouse {
+    display: none;
+  }
+  .hero__hint-touch {
+    display: inline;
+  }
+}
+
+.hero__wave {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  z-index: 3;
+  width: 100%;
+  height: var(--wave-h);
+  color: var(--c-white);
+  pointer-events: none;
+}
+
+@media (max-width: 560px) {
+  .hero {
+    --wave-h: 56px;
+  }
+  .hero__hint {
+    font-size: 0.875rem;
+  }
+}

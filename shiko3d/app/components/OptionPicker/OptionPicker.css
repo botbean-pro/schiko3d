@@ -1,0 +1,159 @@
+.opick {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.opick__legend {
+  display: flex;
+  gap: 8px;
+  padding: 0;
+  margin-bottom: 10px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--c-text-soft);
+}
+.opick__current {
+  font-weight: 700;
+  color: var(--c-navy);
+}
+
+.opick__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.opick__choice {
+  position: relative;
+  cursor: pointer;
+}
+
+/* The radio is invisible but still focusable and clickable. */
+.opick__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.opick__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Colors: a round swatch with a ring when picked. */
+.opick__swatch {
+  display: block;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--swatch, var(--c-mist));
+  box-shadow:
+    inset 0 0 0 2px rgb(13 43 107 / 0.12),
+    0 0 0 3px var(--c-white),
+    0 0 0 3px transparent;
+  transition: box-shadow 160ms ease, transform 160ms ease;
+}
+.opick__choice:hover .opick__swatch {
+  transform: scale(1.08);
+}
+.opick__input:checked + .opick__swatch {
+  box-shadow:
+    inset 0 0 0 2px rgb(13 43 107 / 0.12),
+    0 0 0 3px var(--c-white),
+    0 0 0 6px var(--c-navy);
+}
+.opick__input:focus-visible + .opick__swatch {
+  outline: 3px solid var(--c-blue);
+  outline-offset: 7px;
+}
+
+/* Styles: text pills, dark blue when picked. */
+.opick__pill {
+  display: inline-block;
+  padding: 9px 16px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--c-navy);
+  --sq-fill: var(--c-mist);
+  transition: color 160ms ease;
+}
+.opick__choice:hover .opick__pill {
+  --sq-fill: var(--c-sky-soft);
+}
+.opick__input:checked + .opick__pill {
+  color: var(--c-white);
+  --sq-fill: var(--c-navy);
+}
+.opick__input:focus-visible + .opick__pill > .sq__bg > .sq__ring {
+  stroke: var(--c-blue);
+  stroke-width: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .opick__swatch {
+    transition: none;
+  }
+}
+
+/* Boxes: a grid of photo cards, outlined in dark blue when picked. */
+.opick--box .opick__choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.opick__choice--box {
+  display: block;
+}
+.opick__box {
+  display: grid;
+  gap: 4px;
+  padding: 6px 6px 9px;
+  text-align: center;
+  --sq-fill: var(--c-mist);
+  --sq-stroke: transparent;
+  --sq-stroke-width: 3px;
+}
+.opick__choice--box:hover .opick__box {
+  --sq-fill: var(--c-sky-soft);
+}
+.opick__input:checked + .opick__box {
+  --sq-fill: var(--c-white);
+  --sq-stroke: var(--c-navy);
+}
+.opick__input:focus-visible + .opick__box > .sq__bg > .sq__ring {
+  stroke: var(--c-blue);
+  stroke-width: 6px;
+}
+.opick__thumb {
+  aspect-ratio: 1;
+  margin-bottom: 2px;
+}
+/* Small boxes need less padding around the photo. */
+.opick__thumb .media__img--contain {
+  padding: 4%;
+}
+.opick__boxname {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--c-navy);
+}
+.opick__boxprice {
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--c-text-soft);
+}

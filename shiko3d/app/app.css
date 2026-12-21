@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+/*
+ * Theme. Change these and the whole site follows.
+ * Corner sizes and smoothness are in app/config/theme.ts.
+ */
+:root {
+  /* Light blue + white, with dark blue as the accent. */
+  --c-sky: #bfe0ff; /* main light blue: hero and page tops */
+  --c-sky-soft: #d6ebff; /* soft shapes on the light blue */
+  --c-mist: #eaf4ff; /* cards and chips on white */
+  --c-layer: #dcecff; /* print-layer stripes in the title */
+  --c-white: #ffffff;
+  --c-blue: #4f9ce8; /* mid blue, for small details */
+  --c-navy: #0d2b6b; /* the dark blue accent */
+  --c-navy-hover: #1a3f8f;
+  --c-text: #14305f;
+  --c-text-soft: #46608c;
+
+  --font-display: "Bagel Fat One", "Arial Rounded MT Bold", ui-rounded, system-ui, sans-serif;
+  --font-body: "Figtree", ui-sans-serif, system-ui, sans-serif;
+
+  /* Height taken by the floating navbar, used for scroll offsets. */
+  --nav-h: 84px;
+}
+
+@theme {
+  --font-sans: var(--font-body);
+}
+
+html {
+  color-scheme: light;
+  background: var(--c-white);
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--c-text);
+  background: var(--c-white);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  color: var(--c-white);
+  background: var(--c-navy);
+}
+
+.page-error {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: calc(var(--nav-h) + 64px) 20px 96px;
+}
+.page-error h1 {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 9vw, 6rem);
+  line-height: 1;
+  color: var(--c-navy);
+}
+.page-error p {
+  margin-top: 12px;
+  font-size: 1.125rem;
+}
+.page-error pre {
+  margin-top: 24px;
+  padding: 16px;
+  overflow-x: auto;
+  font-size: 0.8125rem;
+  background: var(--c-mist);
+}

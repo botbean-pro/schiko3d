@@ -1,0 +1,58 @@
+/* Defaults use :where() so any class you add wins without fighting specificity. */
+:where(.sq) {
+  position: relative;
+  isolation: isolate;
+  --sq-fill: transparent;
+  --sq-stroke: transparent;
+  --sq-stroke-width: 0px;
+  --sq-shadow: none;
+  --sq-ring: var(--c-navy);
+}
+
+.sq__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  overflow: visible;
+  pointer-events: none;
+  filter: var(--sq-shadow);
+}
+
+.sq__fill {
+  fill: var(--sq-fill);
+  transition: fill 160ms ease;
+}
+
+/* Drawn twice as wide and clipped to the shape, so the border sits fully inside. */
+.sq__stroke {
+  fill: none;
+  stroke: var(--sq-stroke);
+  stroke-width: calc(var(--sq-stroke-width) * 2);
+}
+
+.sq__ring {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 0;
+}
+
+/* Keyboard focus ring that follows the curve. */
+.sq[data-sq="ready"]:focus-visible {
+  outline: none;
+}
+.sq:focus-visible > .sq__bg > .sq__ring {
+  stroke: var(--sq-ring);
+  stroke-width: 6px;
+}
+
+/* Before the shape is measured (first paint, or no JS), fall back to plain rounded corners. */
+.sq[data-sq="pending"] {
+  background-color: var(--sq-fill);
+  border-radius: var(--sq-r);
+  corner-shape: squircle;
+}
+.sq[data-sq="pending"][data-sq-clip] {
+  overflow: hidden;
+}

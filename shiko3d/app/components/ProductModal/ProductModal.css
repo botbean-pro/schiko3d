@@ -1,0 +1,153 @@
+/* The dialog covers the whole screen (so the card's shadow is never cut off) and centres the card. */
+.pmodal {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 24px;
+  border: 0;
+  background: transparent;
+  color: var(--c-text);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.pmodal::backdrop {
+  background: rgb(191 225 255 / 0.78);
+}
+
+.pmodal[open] {
+  display: grid;
+  place-items: center;
+}
+
+html:has(.pmodal[open]) {
+  overflow: hidden;
+}
+
+.pmodal__card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 28px;
+  width: min(100%, 880px);
+  padding: 18px;
+  --sq-fill: var(--c-white);
+  --sq-shadow: drop-shadow(0 26px 40px rgb(13 43 107 / 0.22));
+}
+
+.pmodal[open] .pmodal__card {
+  animation: pmodal-in 380ms cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
+@keyframes pmodal-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(16px);
+  }
+}
+
+.pmodal__media {
+  aspect-ratio: 1;
+  --sq-fill: var(--c-mist);
+}
+
+.pmodal__info {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 44px 14px 10px 0;
+}
+
+.pmodal__title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  line-height: 1;
+  color: var(--c-navy);
+}
+
+.pmodal__price {
+  font: 800 1.375rem/1 var(--font-body);
+  color: var(--c-navy);
+}
+
+.pmodal__desc {
+  max-width: 44ch;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--c-text-soft);
+}
+
+.pmodal__options {
+  display: grid;
+  gap: 18px;
+  padding-block: 4px;
+}
+
+.pmodal__details {
+  display: grid;
+  gap: 8px;
+}
+.pmodal__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 2px dotted var(--c-sky);
+  font-size: 0.9375rem;
+}
+.pmodal__row dt {
+  color: var(--c-text-soft);
+}
+.pmodal__row dd {
+  font-weight: 700;
+  color: var(--c-navy);
+}
+
+.pmodal__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 10px;
+}
+
+.pmodal__close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  --sq-fill: var(--c-mist);
+}
+.pmodal__close:hover {
+  --sq-fill: var(--c-sky-soft);
+}
+
+@media (max-width: 720px) {
+  .pmodal {
+    padding: 12px;
+  }
+  .pmodal__card {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding: 12px;
+  }
+  .pmodal__info {
+    padding: 0 8px 8px;
+  }
+  .pmodal__close {
+    top: 22px;
+    right: 22px;
+    --sq-fill: var(--c-white);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pmodal[open] .pmodal__card {
+    animation: none;
+  }
+}
