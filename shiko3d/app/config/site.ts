@@ -34,12 +34,15 @@ export type SiteConfig = {
   shop: { title: string; intro: string; emptyText: string };
   currency: { code: string; locale: string };
   /**
-   * How orders reach you. Checkout opens WhatsApp (if a number is set) or email
-   * with the order written out. Leave both empty and Checkout says "coming soon".
+   * How orders reach you. Checkout opens WhatsApp (or email, if there are no
+   * numbers) with the order written out. Other numbers and the email show under
+   * the button as backups. Leave both empty and Checkout says "coming soon".
    */
   checkout: {
-    /** WhatsApp number with country code, e.g. "91 98765 43210". */
-    whatsapp: string;
+    /** WhatsApp numbers with country code, shown as written. Orders go to the first one. */
+    whatsapp: string[];
+    /** The WhatsApp number customers can call. Leave it empty to hide the "Want to call?" line. */
+    call: string;
     email: string;
   };
   physics: Partial<PhysicsSettings>;
@@ -75,8 +78,11 @@ export const site: SiteConfig = {
 
   currency: { code: "INR", locale: "en-IN" },
 
-  // TODO: put your WhatsApp number (with 91 in front) or an email here.
-  checkout: { whatsapp: "", email: "" },
+  checkout: {
+    whatsapp: ["+91 70506 25896", "+91 98911 66881"],
+    call: "+91 70506 25896",
+    email: "shriyankalra26@gmail.com",
+  },
 
   // Tweak how the hero items move. See FloatingBackground/physics.ts for what each one does.
   // bounciness: 0 = thud, 1 = superball. airFriction: higher = throws slow down sooner.

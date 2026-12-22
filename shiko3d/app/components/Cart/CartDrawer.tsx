@@ -1,12 +1,15 @@
-import { useRef } from "react";
+import { Fragment, useRef } from "react";
 import { radii } from "~/config/theme";
 import { cart, cartCount, cartLines, MAX_QTY, useCart } from "~/lib/cart";
-import { checkoutTarget } from "~/lib/checkout";
+import { callLink, orderLinks } from "~/lib/checkout";
 import { formatPrice } from "~/lib/format";
 import { useDialog } from "~/lib/useDialog";
 import { Button } from "~/components/Button/Button";
 import { MediaFrame } from "~/components/MediaFrame/MediaFrame";
 import "./Cart.css";
+
+/** WhatsApp opens in a new tab. Email links open the mail app, so a new tab would just be blank. */
+const newTab = (href: string) => (href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : null);
 
 /**
  * The cart panel, sliding in from the right. A native <dialog>, so Escape
@@ -18,7 +21,9 @@ export function CartDrawer() {
   const lines = cartLines(items);
   const total = lines.reduce((sum, l) => sum + l.lineTotal, 0);
   const count = cartCount(items);
-  const target = checkoutTarget(lines);
+  const soldOut = lines.some((l) => l.soldOut);
+  const [order, ...backups] = orderLinks(lines);
+  const call = callLink();
 
   const { onCancel } = useDialog(ref, open, cart.close);
 
@@ -117,20 +122,43 @@ export function CartDrawer() {
                 <span>Total</span>
                 <strong>{formatPrice(total)}</strong>
               </div>
-              {target && !lines.some((l) => l.soldOut) ? (
-                <Button className="cartd__checkout" variant="solid" size="lg" href={target.href} target="_blank" rel="noopener noreferrer">
-                  {target.label}
+              {order && !soldOut ? (
+                <Button className="cartd__checkout" variant="solid" size="lg" href={order.href} {...newTab(order.href)}>
+                  {order.label}
                 </Button>
               ) : (
                 <Button className="cartd__checkout" variant="soft" size="lg" disabled>
-                  {target ? "Remove sold-out items" : "Checkout coming soon"}
+                  {order ? "Remove sold-out items" : "Checkout coming soon"}
                 </Button>
               )}
               <p className="cartd__note">
-                {target
-                  ? "This sends us your order. We'll reply to sort out payment and delivery."
+                {order
+                  ? "Your order is written out for you. Press send, and we'll reply to sort out payment and delivery."
                   : "Ordering opens soon. Your cart is saved on this device."}
               </p>
+              {!soldOut && backups.length > 0 && (
+                <p className="cartd__note">
+                  You can also{" "}
+                  {backups.map((link, i) => (
+                    <Fragment key={link.href}>
+                      {i > 0 && (i === backups.length - 1 ? " or " : ", ")}
+                      <a href={link.href} {...newTab(link.href)}>
+                        {link.short}
+                      </a>
+                    </Fragment>
+                  ))}
+                  .
+                </p>
+              )}
+              {call && (
+                <p className="cartd__note">
+                  Want to call? Open{" "}
+                  <a href={call.href} {...newTab(call.href)}>
+                    {call.short}
+                  </a>{" "}
+                  and tap the phone icon.
+                </p>
+              )}
             </footer>
           </>
         )}
