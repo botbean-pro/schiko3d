@@ -1,5 +1,8 @@
 .media {
   display: block;
+  /* The photos beside the current one must not count as width, or a popup could be swiped off the screen. */
+  overflow: hidden;
+  overflow: clip;
   --sq-fill: var(--c-white);
 }
 

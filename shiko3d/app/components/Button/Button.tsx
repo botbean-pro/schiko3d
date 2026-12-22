@@ -11,6 +11,8 @@ export type ButtonProps = Omit<SquircleProps, "as" | "size"> & {
   size?: ButtonSize;
   /** Page inside the site: renders a router Link. */
   to?: string;
+  /** With `to`: takes the current page's place in the history, so "back" skips it. */
+  replace?: boolean;
   /** Outside link: renders a plain <a>. */
   href?: string;
 };

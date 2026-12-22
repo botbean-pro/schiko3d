@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { RefObject, SyntheticEvent } from "react";
+import { closeOnBack } from "~/lib/closeOnBack";
 import { prefersReducedMotion } from "~/lib/scroll";
 
 /** Longest a closing animation may run before the dialog closes anyway (ms). */
@@ -16,6 +17,10 @@ const returnFocus = new WeakMap<HTMLDialogElement, HTMLElement>();
  * with transitions (e.g. `.popup[data-closing] { opacity: 0 }`) and the dialog
  * closes once they finish. Opening can be animated with `@starting-style`.
  *
+ * The browser's back button closes it too (see closeOnBack.ts). Give the dialog
+ * `tabIndex={-1}`: it takes the focus itself when it opens, so its first button
+ * doesn't light up with a focus ring.
+ *
  * Returns:
  * - `shown`: true from opening until it has fully closed, so its contents can
  *   stay on screen while they animate out.
@@ -24,6 +29,18 @@ const returnFocus = new WeakMap<HTMLDialogElement, HTMLElement>();
 export function useDialog(ref: RefObject<HTMLDialogElement | null>, open: boolean, onClose: () => void) {
   const [shown, setShown] = useState(open);
   if (open && !shown) setShown(true);
+
+  const latestClose = useRef(onClose);
+  useEffect(() => {
+    latestClose.current = onClose;
+  });
+  /** Tells closeOnBack this dialog is gone. Set while it's open. */
+  const release = useRef<(() => void) | null>(null);
+  const letGo = () => {
+    release.current?.();
+    release.current = null;
+  };
+  useEffect(() => letGo, []);
 
   useEffect(() => {
     const dialog = ref.current;
@@ -39,11 +56,14 @@ export function useDialog(ref: RefObject<HTMLDialogElement | null>, open: boolea
         const back = (leaving && returnFocus.get(leaving)) || active;
         if (back) returnFocus.set(dialog, back);
         dialog.showModal();
+        dialog.focus({ preventScroll: true });
       }
+      release.current ??= closeOnBack(() => latestClose.current());
       return;
     }
 
     if (!dialog.open) {
+      letGo();
       setShown(false);
       return;
     }
@@ -55,6 +75,7 @@ export function useDialog(ref: RefObject<HTMLDialogElement | null>, open: boolea
       window.clearTimeout(timer);
       dialog.close();
       delete dialog.dataset.closing;
+      letGo();
       // The browser puts focus back itself, unless the element it remembered is gone.
       const back = returnFocus.get(dialog);
       const lost = document.activeElement === document.body || dialog.contains(document.activeElement);

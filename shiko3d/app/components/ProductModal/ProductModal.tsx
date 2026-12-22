@@ -40,6 +40,7 @@ export function ProductModal({ product, initialSelection, onClose }: ProductModa
     <dialog
       ref={dialogRef}
       className="pmodal"
+      tabIndex={-1}
       aria-labelledby="pmodal-title"
       onCancel={onCancel}
       onClose={(event) => {

@@ -30,6 +30,13 @@ export function Lightbox({ images, alt, index, onIndexChange, onClose }: Lightbo
     <dialog
       ref={ref}
       className="lightbox"
+      tabIndex={-1}
+      onKeyDown={(event) => {
+        // Arrow keys work straight away, before anything inside is focused.
+        if (event.target !== event.currentTarget || index === null) return;
+        const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+        if (step) onIndexChange((index + step + images.length) % images.length);
+      }}
       aria-label={`${alt} photos`}
       onCancel={onCancel}
       onClose={(event) => {

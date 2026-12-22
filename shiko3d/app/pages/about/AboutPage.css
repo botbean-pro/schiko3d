@@ -10,7 +10,7 @@
 
 .about__title {
   max-width: 12em;
-  font-size: clamp(3rem, 8vw, 5.5rem);
+  font-size: clamp(2rem, 11vw, 5.5rem); /* one line on phones too */
 }
 
 .about__intro {

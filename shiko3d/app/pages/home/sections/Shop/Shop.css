@@ -171,6 +171,18 @@
   }
 }
 
+/* The smallest phones: tighter buttons, so all of them fit. */
+@media (max-width: 350px) {
+  .shop .shop__filters .btn {
+    padding-inline: 0.6em;
+    font-size: 0.8125rem;
+  }
+  .shop__filters .shop__count {
+    min-width: 0;
+    padding-inline: 0.4em;
+  }
+}
+
 /* Phones: two cards side by side, so the whole shop fits on about one screen. */
 @media (max-width: 560px) {
   .shop {

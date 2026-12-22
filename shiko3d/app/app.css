@@ -62,6 +62,16 @@ body > main {
   flex: 1 0 auto;
 }
 
+/* Quick taps (like + in the cart) mustn't zoom in on an iPhone. Pinching still zooms. */
+:where(a, button, input, label) {
+  touch-action: manipulation;
+}
+
+/* Popups take the focus themselves when they open (see lib/useDialog.ts). Nothing to outline there. */
+dialog {
+  outline: none;
+}
+
 ::selection {
   color: var(--c-white);
   background: var(--c-navy);

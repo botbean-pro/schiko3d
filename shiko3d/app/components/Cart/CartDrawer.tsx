@@ -31,6 +31,7 @@ export function CartDrawer() {
     <dialog
       ref={ref}
       className="cartd"
+      tabIndex={-1}
       aria-labelledby="cartd-title"
       onCancel={onCancel}
       onClose={(event) => {
@@ -56,7 +57,7 @@ export function CartDrawer() {
         {lines.length === 0 ? (
           <div className="cartd__empty">
             <p>Your cart is empty.</p>
-            <Button variant="solid" to="/#shop" onClick={() => cart.close()}>
+            <Button variant="solid" to="/#shop" replace onClick={() => cart.close()}>
               Browse the shop
             </Button>
           </div>
