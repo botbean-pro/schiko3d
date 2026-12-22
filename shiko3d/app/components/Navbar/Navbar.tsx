@@ -15,6 +15,8 @@ export type NavbarProps = {
 /** Floating top bar. Links come from config/site.ts unless you pass your own. */
 export function Navbar({ brand = site.name, links = site.nav.links }: NavbarProps) {
   const { pathname } = useLocation();
+  // "/about/" is the same page as "/about". The pages made for GitHub Pages are built with the slash.
+  const here = pathname.replace(/\/+$/, "") || "/";
 
   return (
     <header className="nav">
@@ -29,7 +31,7 @@ export function Navbar({ brand = site.name, links = site.nav.links }: NavbarProp
                 to={link.to}
                 size="sm"
                 variant={link.variant ?? "ghost"}
-                aria-current={link.to === pathname ? "page" : undefined}
+                aria-current={link.to === here ? "page" : undefined}
                 onClick={(event) => smoothHashClick(event, link.to, pathname)}
               >
                 {link.label}

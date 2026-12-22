@@ -68,6 +68,7 @@ body > main {
 
 .page-error {
   display: grid;
+  align-content: center; /* on tall screens, centre everything instead of stretching it */
   justify-items: center;
   gap: 18px;
   max-width: 760px;

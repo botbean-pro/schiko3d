@@ -57,42 +57,60 @@ export default function App() {
   );
 }
 
+/** A big printed title, a line of text and a way back to the shop. */
+function ErrorPage({ title, text, children }: { title: string; text: string; children?: React.ReactNode }) {
+  return (
+    <main className="page-error">
+      <PrintedText as="h1" className="page-error__title" text={title} drop />
+      <p>{text}</p>
+      <Button to="/#shop" variant="solid" size="lg">
+        Go to the shop
+      </Button>
+      {children}
+    </main>
+  );
+}
+
+/** For addresses that don't exist. Keeps the usual top bar and footer. */
+function NotFound() {
+  return (
+    <>
+      <Navbar />
+      <ErrorPage title="404" text="This page didn't print. The link may be old or have a typo." />
+      <Footer />
+      <CartDrawer />
+    </>
+  );
+}
+
+/**
+ * GitHub Pages answers unknown addresses with 404.html, which shows this until
+ * the app has loaded. Every real page is written out in full, so only 404.html uses it.
+ */
+export function HydrateFallback() {
+  return <NotFound />;
+}
+
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  const notFound = isRouteErrorResponse(error) && error.status === 404;
+  if (isRouteErrorResponse(error) && error.status === 404) return <NotFound />;
+
   let details = "Something went wrong on our side. Try again in a moment.";
   let stack: string | undefined;
-
-  if (isRouteErrorResponse(error) && !notFound) {
+  if (isRouteErrorResponse(error)) {
     details = error.statusText || details;
   } else if (import.meta.env.DEV && error && error instanceof Error) {
     details = error.message;
     stack = error.stack;
   }
 
-  const page = (
-    <main className="page-error">
-      <PrintedText as="h1" className="page-error__title" text={notFound ? "404" : "Oops"} drop />
-      <p>{notFound ? "This page didn't print. The link may be old or have a typo." : details}</p>
-      <Button to="/#shop" variant="solid" size="lg">
-        Go to the shop
-      </Button>
+  // Other errors stay bare, in case the top bar or footer is what broke.
+  return (
+    <ErrorPage title="Oops" text={details}>
       {stack && (
         <pre>
           <code>{stack}</code>
         </pre>
       )}
-    </main>
-  );
-
-  // A missing page keeps the usual top bar and footer. Other errors stay bare, in case those are what broke.
-  return notFound ? (
-    <>
-      <Navbar />
-      {page}
-      <Footer />
-      <CartDrawer />
-    </>
-  ) : (
-    page
+    </ErrorPage>
   );
 }

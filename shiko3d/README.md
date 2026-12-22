@@ -9,11 +9,17 @@ npm run build
 npm run typecheck
 ```
 
+## Publishing
+
+Every push to `main` publishes the site to https://botbean-pro.github.io/schiko3d/ (`.github/workflows/pages.yml`, progress on the repo's Actions tab).
+
+GitHub Pages only serves plain files, so `npm run build:pages` writes every page out as HTML. `npm run build` makes the normal version, which runs on a Node server (`npm start`, or the Dockerfile). Anything that needs a server, like taking payments, only works in that one.
+
 ## Where to change things
 
 | I want to…                                 | Edit                                             |
 | ------------------------------------------ | ------------------------------------------------ |
-| Add products, prices, photos, shop sections | `app/data/products.ts` (photos go in `public/products/`) |
+| Add products, prices, photos, shop sections | `app/data/products.ts` (photos go in `app/assets/products/`, see the README there) |
 | Change the name, nav links, hero text, currency | `app/config/site.ts`                         |
 | Change how things float, bounce and throw  | `physics` in `app/config/site.ts` (options documented in `FloatingBackground/physics.ts`) |
 | Change colors and fonts                    | `:root` in `app/app.css`                         |

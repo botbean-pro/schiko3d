@@ -3,6 +3,8 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
 
 export default defineConfig({
+  // The folder the site is served from. Set by the GitHub Pages build, see react-router.config.ts.
+  base: process.env.SITE_BASE ?? "/",
   plugins: [tailwindcss(), reactRouter()],
   resolve: {
     tsconfigPaths: true,

@@ -19,8 +19,11 @@ export const INTRO_SAFETY_MS = 9000;
 /**
  * Runs in <head> before the first paint. Turns the intro on only for the first
  * visit to the home page in this tab, without a #section link, and not for
- * people who prefer less motion.
+ * people who prefer less motion. BASE_URL is where the home page is: "/", or
+ * the repo's folder on GitHub Pages.
  */
-export const introScript = `(function(){try{var d=document.documentElement;if(location.pathname!=="/"||location.hash||sessionStorage.getItem(${JSON.stringify(
+export const introScript = `(function(){try{var d=document.documentElement;if(location.pathname!==${JSON.stringify(
+  import.meta.env.BASE_URL,
+)}||location.hash||sessionStorage.getItem(${JSON.stringify(
   INTRO_KEY,
 )})||matchMedia("(prefers-reduced-motion: reduce)").matches)return;d.dataset.boot="heat";setTimeout(function(){d.dataset.boot="done"},${INTRO_SAFETY_MS})}catch(e){}})();`;
