@@ -35,6 +35,7 @@ photo is there, the site shows a striped placeholder.
 ## Tips
 
 - Square photos look best (they're shown in square boxes).
-- Phone photos are huge. Around 1200 px wide is plenty and keeps the site fast.
+- Big photos straight from a phone are fine: the site makes smaller copies by
+  itself. Around 1400 px wide is the most it ever shows.
 - Adding a new option or product? Add it in `app/data/products.ts` with
   `photos("folder", "name")`.

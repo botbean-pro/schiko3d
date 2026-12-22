@@ -68,6 +68,7 @@
   font-size: clamp(1.125rem, 2vw, 1.375rem);
   font-weight: 600;
   line-height: 1.4;
+  text-wrap: balance; /* no single word left on the last line */
   color: var(--c-text);
   /* A white sticker edge keeps it readable when a dark item floats behind it. */
   -webkit-text-stroke: 0.26em var(--c-white);
@@ -121,7 +122,29 @@
   .hero {
     --wave-h: 56px;
   }
+  /* As big as fits on one line. */
+  .hero__print {
+    --title-size: 18vw;
+  }
   .hero__hint {
     font-size: 0.875rem;
+  }
+}
+
+/* A phone held sideways: fit the title and button on the short screen. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .hero {
+    --wave-h: 40px;
+    min-height: 100svh;
+    padding: calc(var(--nav-h) + 2px) 20px calc(var(--wave-h) + 10px);
+  }
+  .hero__print {
+    --title-size: min(16vw, 25svh);
+  }
+  .hero__content {
+    gap: 8px;
+  }
+  .hero__hint {
+    display: none;
   }
 }

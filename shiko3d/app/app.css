@@ -18,7 +18,7 @@
   --c-text-soft: #46608c;
 
   --font-display: "Bagel Fat One", "Arial Rounded MT Bold", ui-rounded, system-ui, sans-serif;
-  --font-body: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
 
   /* Height taken by the floating navbar, used for scroll offsets. */
   --nav-h: 84px;
@@ -42,6 +42,7 @@
 
 html {
   color-scheme: light;
+  -webkit-tap-highlight-color: transparent; /* no grey flash on taps: buttons and cards press in instead */
   background: var(--c-white);
 }
 

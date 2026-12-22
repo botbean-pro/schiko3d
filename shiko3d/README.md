@@ -22,6 +22,7 @@ GitHub Pages only serves plain files, so `npm run build:pages` writes every page
 | Add products, prices, photos, shop sections | `app/data/products.ts` (photos go in `app/assets/products/`, see the README there) |
 | Change the name, nav links, hero text, currency | `app/config/site.ts`                         |
 | Change how things float, bounce and throw  | `physics` in `app/config/site.ts` (options documented in `FloatingBackground/physics.ts`) |
+| Change what floats on phones               | `phoneItems` in `app/config/site.ts` (how many), `SPOTS` in `FloatingBackground.tsx` (where). They drift by themselves there: no physics, a tap opens them |
 | Change colors and fonts                    | `:root` in `app/app.css`                         |
 | Change corner sizes or curve smoothness    | `app/config/theme.ts`                            |
 | Wire up a real Buy button / cart           | `app/lib/checkout.ts`                            |

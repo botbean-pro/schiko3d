@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, ElementType, KeyboardEvent } from "react";
 import { radii } from "~/config/theme";
+import { photoSizes } from "~/data/photos";
 import { hashString } from "~/lib/curves";
 import { prefersReducedMotion } from "~/lib/scroll";
 import { useImageStatus } from "~/lib/useImageStatus";
@@ -20,6 +21,11 @@ export type MediaFrameProps = {
   seed?: string;
   radius?: number;
   fit?: "contain" | "cover";
+  /**
+   * How wide the photo is on screen, like an <img>'s `sizes` ("72px", or
+   * "(max-width: 560px) 45vw, 300px"), so phones download a small enough copy.
+   */
+  sizes?: string;
   /**
    * Flick through the photos by itself while this is true (like hovering a shop
    * card). Leave it out for photos that only move when the visitor moves them.
@@ -61,6 +67,7 @@ export function MediaFrame({
   seed = alt,
   radius = radii.lg,
   fit = "contain",
+  sizes,
   playing = false,
   interval = 1100,
   dots = false,
@@ -174,6 +181,8 @@ export function MediaFrame({
         <img
           key={url}
           className={`media__img media__img--${fit}`}
+          sizes={sizes}
+          srcSet={sizes ? photoSizes(url) : undefined}
           src={url}
           alt={current && i === shown ? alt : ""}
           aria-hidden={current && i === shown ? undefined : true}

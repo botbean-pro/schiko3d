@@ -170,3 +170,59 @@
     align-items: flex-start;
   }
 }
+
+/* Phones: two cards side by side, so the whole shop fits on about one screen. */
+@media (max-width: 560px) {
+  .shop {
+    padding: 28px 16px 88px;
+  }
+  .shop__head {
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+  .shop__heading {
+    gap: 4px;
+  }
+  .shop__title {
+    font-size: 3.25rem;
+  }
+  .shop__intro {
+    font-size: 1rem;
+  }
+  /* One row. If there are ever more sections than fit, it scrolls sideways. */
+  .shop__filters {
+    flex-wrap: nowrap;
+    gap: 6px;
+    max-width: calc(100% + 32px);
+    margin-inline: -16px;
+    padding: 4px 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .shop__filters .btn {
+    flex: none;
+    gap: 0.4em;
+    padding-inline: 0.85em;
+    font-size: 0.875rem;
+  }
+  .shop__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .soon {
+    gap: 6px;
+    min-height: 0;
+    padding: 16px 12px;
+  }
+  .soon__art {
+    margin: -8px 0 -4px;
+    scale: 0.8;
+  }
+  .soon__title {
+    font-size: 1.125rem;
+  }
+  .soon__text {
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+}

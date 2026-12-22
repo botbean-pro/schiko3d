@@ -97,6 +97,7 @@ function ModalCard({ product, initialSelection, onClose }: { product: Product; i
         alt={product.name}
         seed={product.id}
         radius={radii.lg}
+        sizes="(max-width: 720px) 95vw, 410px"
         index={photo}
         onIndexChange={setPhoto}
         onPhotoClick={(i) => {

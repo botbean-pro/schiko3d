@@ -44,8 +44,10 @@ export function AddToCart({ product, selection, size = "md", label = "Add to car
       onClick={(event) => {
         cart.add(product, selection);
         setAdded((n) => n + 1);
-        const root = event.currentTarget.closest("[data-fly-root]");
-        flyToCart(root?.querySelector(".media"), resolveVariant(product, selection).image);
+        const frame = event.currentTarget.closest("[data-fly-root]")?.querySelector(".media");
+        // The copy that's already on screen, so nothing has to download before it takes off.
+        const shown = frame?.querySelector<HTMLImageElement>(".media__strip:not(.media__strip--leaving) img");
+        flyToCart(frame, shown?.currentSrc || resolveVariant(product, selection).image);
       }}
       aria-label={`${label}: ${product.name}${picked ? ` (${picked})` : ""}`}
     >

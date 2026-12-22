@@ -108,6 +108,7 @@ function BoxChoice({ name, id, label, checked, onChange, preview }: BoxChoicePro
           seed={id}
           radius={radii.sm}
           fit="cover"
+          sizes="(max-width: 720px) 30vw, 125px"
         />
         <span className="opick__boxname">{label}</span>
         {preview?.price !== undefined && <Price className="opick__boxprice" price={preview.price} compareAt={preview.compareAt} />}

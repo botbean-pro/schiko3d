@@ -9,7 +9,7 @@
     --floaty-scale: 0.8;
   }
 }
-@media (max-width: 560px) {
+@media (max-width: 560px), (max-height: 500px) {
   .floaty {
     --floaty-scale: 0.62;
   }
@@ -19,8 +19,10 @@
   position: absolute;
   top: 0;
   left: 0;
-  width: calc(var(--size) * var(--floaty-scale) * 1px);
-  height: calc(var(--size) * var(--aspect) * var(--floaty-scale) * 1px);
+  --w: calc(var(--size) * var(--floaty-scale) * 1px);
+  --h: calc(var(--w) * var(--aspect));
+  width: var(--w);
+  height: var(--h);
   padding: 0;
   cursor: grab;
   touch-action: none;
@@ -76,6 +78,61 @@
   }
 }
 
+/*
+ * Touch: items drift around their spot by themselves (see SPOTS in
+ * FloatingBackground.tsx). A finger that lands on one still scrolls the page.
+ * Two slow swings with different timing, so no two items move alike.
+ */
+@media (hover: none), (pointer: coarse) {
+  .floaty__item {
+    top: var(--y);
+    left: var(--x);
+    margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2);
+    visibility: visible;
+    cursor: pointer;
+    touch-action: manipulation;
+    animation:
+      floaty-sway calc(6.5s + var(--i) * 0.6s) var(--ease-soft) calc(var(--i) * -2.3s) infinite alternate,
+      floaty-bob calc(4.5s + var(--i) * 0.45s) var(--ease-soft) calc(var(--i) * -1.7s) infinite alternate;
+  }
+  .floaty__inner {
+    animation: floaty-pop 650ms var(--ease) both;
+    animation-delay: calc(500ms + var(--i) * 70ms);
+  }
+  .floaty__item:active .floaty__inner {
+    scale: 0.93;
+  }
+}
+@media (hover: none) and (orientation: landscape), (pointer: coarse) and (orientation: landscape) {
+  .floaty__item {
+    top: var(--wy);
+    left: var(--wx);
+  }
+}
+/* Phones have room for fewer, upright or sideways. */
+@media (hover: none) and (max-width: 700px), (pointer: coarse) and (max-width: 700px),
+  (hover: none) and (max-height: 500px), (pointer: coarse) and (max-height: 500px) {
+  .floaty__item[data-desktop] {
+    display: none;
+  }
+}
+@keyframes floaty-sway {
+  from {
+    translate: -14px 0;
+  }
+  to {
+    translate: 14px 0;
+  }
+}
+@keyframes floaty-bob {
+  from {
+    transform: translateY(13px) rotate(calc(var(--turn) - 6deg));
+  }
+  to {
+    transform: translateY(-13px) rotate(calc(var(--turn) + 6deg));
+  }
+}
+
 /* Default tile */
 .ftile {
   display: grid;
@@ -112,7 +169,17 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .floaty__item[data-ready] .floaty__inner {
+  .floaty__item[data-ready] .floaty__inner,
+  .floaty__inner {
     animation: none;
+  }
+  .floaty__item {
+    animation: none;
+  }
+}
+/* No drifting, but still at their angles. */
+@media (prefers-reduced-motion: reduce) and (hover: none), (prefers-reduced-motion: reduce) and (pointer: coarse) {
+  .floaty__item {
+    transform: rotate(var(--turn));
   }
 }

@@ -30,27 +30,37 @@
   --sq-ring: var(--c-blue);
   color: var(--c-white);
 }
-.btn--solid:hover {
-  --sq-fill: var(--c-navy-hover);
-}
-
-.btn--soft:hover {
-  --sq-fill: var(--c-sky-soft);
-}
 
 .btn--white {
   --sq-fill: var(--c-white);
-}
-.btn--white:hover {
-  --sq-fill: var(--c-mist);
 }
 
 .btn--ghost {
   --sq-fill: transparent;
 }
-.btn--ghost:hover,
 .btn--ghost[aria-current="page"] {
   --sq-fill: var(--c-mist);
+}
+
+/* Only where there's a mouse: on a phone the last thing tapped would stay lit. */
+@media (hover: hover) {
+  .btn--solid:hover {
+    --sq-fill: var(--c-navy-hover);
+  }
+  .btn--soft:hover {
+    --sq-fill: var(--c-sky-soft);
+  }
+  .btn--white:hover,
+  .btn--ghost:hover {
+    --sq-fill: var(--c-mist);
+  }
+}
+
+/* Easier to hit with a finger. */
+@media (pointer: coarse) {
+  .btn--sm {
+    min-height: 44px;
+  }
 }
 
 .btn:active:not(:disabled) {

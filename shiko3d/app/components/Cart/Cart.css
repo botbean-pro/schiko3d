@@ -159,8 +159,8 @@ html:has(.cartd[open]) {
 }
 /* `.btn` in front so the zero padding beats the shared button styles, which can load later. */
 .btn.cartd__close {
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   padding: 0;
 }
 
@@ -249,8 +249,16 @@ html:has(.cartd[open]) {
   background: var(--c-white);
   cursor: pointer;
 }
-.cartd__qty button:hover:not(:disabled) {
-  background: var(--c-sky-soft);
+@media (hover: hover) {
+  .cartd__qty button:hover:not(:disabled) {
+    background: var(--c-sky-soft);
+  }
+}
+@media (pointer: coarse) {
+  .cartd__qty button {
+    width: 38px;
+    height: 38px;
+  }
 }
 .cartd__qty button:disabled {
   opacity: 0.4;
@@ -294,13 +302,26 @@ html:has(.cartd[open]) {
   text-underline-offset: 2px;
   white-space: nowrap;
 }
-.cartd__note a:hover {
-  color: var(--c-navy-hover);
+@media (hover: hover) {
+  .cartd__note a:hover {
+    color: var(--c-navy-hover);
+  }
 }
 .cartd__note a:focus-visible {
   outline: 3px solid var(--c-navy);
   outline-offset: 2px;
   border-radius: 4px;
+}
+
+/* Too short for a scrolling list between the title and the total (a phone held sideways): scroll it all together. */
+@media (max-height: 560px) {
+  .cartd__panel {
+    overflow-y: auto;
+  }
+  .cartd__list {
+    flex: none;
+    overflow-y: visible;
+  }
 }
 
 @media (max-width: 560px) {

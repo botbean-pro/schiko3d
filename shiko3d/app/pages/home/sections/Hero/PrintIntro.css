@@ -2,23 +2,10 @@
  * First-visit intro (see app/lib/intro.ts): the hero title is 3D printed in
  * place, then everything else appears around it. Nothing in here does anything
  * unless <html data-boot> is set, so repeat visits look exactly as before.
+ *
+ * It plays while the page is still loading, so everything that moves only moves
+ * or fades: phones do that on the graphics chip, without redrawing anything.
  */
-
-@property --rig-x {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0.03;
-}
-@property --rig-z {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0.1;
-}
-@property --rig-p {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0;
-}
 
 /* ---------- Everything else waits for the print ---------- */
 
@@ -29,7 +16,7 @@
 }
 :root:is([data-boot="heat"], [data-boot="print"]) .hero__blob {
   opacity: 0;
-  scale: 0.85;
+  transform: scale(0.85); /* not scale: 0.85, which is slow on an <svg> */
 }
 :root:is([data-boot="heat"], [data-boot="print"]) .nav {
   translate: 0 calc(-100% - 60px);
@@ -37,11 +24,11 @@
 :root:is([data-boot="heat"], [data-boot="print"]) .floaty {
   pointer-events: none;
 }
-:root:is([data-boot="heat"], [data-boot="print"]) .floaty__item[data-ready] .floaty__inner {
+:root:is([data-boot="heat"], [data-boot="print"]) .floaty__item .floaty__inner {
   animation-play-state: paused;
 }
 /* After a print the floating things pop in straight away. */
-:root[data-boot] .floaty__item[data-ready] .floaty__inner {
+:root[data-boot] .floaty .floaty__item .floaty__inner {
   animation-delay: calc(160ms + var(--i) * 60ms);
 }
 
@@ -65,7 +52,7 @@
 .hero__blob {
   transition:
     opacity 900ms var(--ease-soft),
-    scale 1200ms var(--ease);
+    transform 1200ms var(--ease);
 }
 .nav {
   transition: translate 750ms var(--ease) 320ms;
@@ -77,12 +64,21 @@
 :root[data-boot] .htitle .printed__ch {
   animation: none;
 }
-/* Not printed yet. While printing, printIntro.ts sets the clip layer by layer. */
+/* The bits that hang below the bed only show once printing starts. The rest is under the cover. */
 :root[data-boot="heat"] #hero-title {
-  clip-path: inset(0 0 100% 0);
+  clip-path: inset(-20% -20% 10%);
 }
-:root:is([data-boot="lift"], [data-boot="done"]) #hero-title {
-  clip-path: none !important;
+/* Popped off the bed. */
+:root[data-boot="lift"]:not([data-quick]) #hero-title {
+  animation: title-pop 560ms var(--ease);
+}
+@keyframes title-pop {
+  35% {
+    transform: translateY(-0.03em) scale(1.045);
+  }
+  70% {
+    transform: scale(0.992);
+  }
 }
 
 /* ---------- The printer ---------- */
@@ -96,33 +92,83 @@
   /*
    * The print band: from the bed (the bottom of the letters) up to the top of the
    * tallest letter, as fractions of the title box measured from its bottom.
-   * printIntro.ts reads these too.
    */
   --rig-bed: 0.1;
   --rig-top: 0.97;
+  /* One layer, and the time the nozzle takes to lay it. */
+  --layer: calc((var(--rig-top) - var(--rig-bed)) / var(--layers));
+  --pass: calc(var(--print) / var(--layers));
   --head-w: clamp(40px, 0.34em, 82px);
   --head-h: calc(var(--head-w) * 74 / 64);
   --rail-h: clamp(5px, 0.032em, 8px);
-  /* Until printIntro.ts takes over: parked at the left end, nozzle on the bed. */
-  --rig-x: 0.03;
-  --rig-z: var(--rig-bed);
   /* How far the rail and bed reach past the title on each side. */
   --rail-reach: min(9%, 3vw);
 }
 :root:is([data-boot="heat"], [data-boot="print"], [data-boot="lift"]) .rig {
   display: block;
 }
+:root[data-quick] .rig {
+  display: none;
+}
 
-/* Outline of what's about to print, like a slicer preview. Sits behind the real title. */
-.rig__ghost {
+/*
+ * What isn't printed yet is covered in sky blue (the shapes in the background
+ * are hidden until the reveal, so it blends in). The cover hides everything
+ * above the current layer and goes up one layer at a time. The row hides the
+ * part of the current layer the nozzle hasn't reached, and slides along with it.
+ */
+.rig__veil {
   position: absolute;
   inset: 0;
-  z-index: -1;
+  will-change: translate;
+}
+.rig__cover {
+  position: absolute;
+  inset: -0.3em -0.3em calc((var(--rig-bed) + var(--layer)) * 100%);
+  overflow: hidden;
+  background: var(--c-sky);
+}
+/* Outline of what's about to print, like a slicer preview. It moves against what it sits in, so it stays put. */
+.rig__ghost {
+  position: absolute;
+  top: 0.3em;
+  left: 0.3em;
+  right: 0.3em;
   opacity: 0;
+  will-change: translate;
   transition: opacity 400ms var(--ease-soft);
 }
-:root[data-boot="print"] .rig__ghost {
-  opacity: 1;
+.rig__row {
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  bottom: calc(var(--rig-bed) * 100%);
+  height: calc(var(--layer) * 100%);
+  overflow: hidden;
+  background: var(--c-sky);
+  box-shadow: 0 -1px 0 var(--c-sky); /* reaches under the cover, so no gap shows between them */
+  will-change: translate;
+}
+.rig__row-in {
+  position: absolute;
+  inset: 0;
+  will-change: translate;
+}
+/* The same outline, lined up with the title from inside the row. */
+.rig__row .rig__ghost {
+  top: auto;
+  right: auto;
+  bottom: calc(var(--rig-bed) / var(--layer) * -100%);
+  left: calc(-3 / 94 * 100%);
+  width: calc(100 / 94 * 100%);
+}
+/* Before printing, also hide the letters' edges past where the nozzle turns around. */
+:root[data-boot="heat"] .rig__row {
+  left: -0.3em;
+  right: -0.3em;
+}
+:root[data-boot="lift"] .rig__veil {
+  display: none;
 }
 
 .rig__bed {
@@ -139,13 +185,12 @@
     0 12px 20px rgb(13 43 107 / 0.16);
 }
 
-/* The bar the head runs along. It rises one layer at a time. */
+/* The bar the head runs along. As tall as the title, with the nozzle's tip on its bottom edge, so moving it by % follows the title. */
 .rig__gantry {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: calc(var(--rig-z) * 100%);
-  height: var(--head-h);
+  inset: 0;
+  translate: 0 calc(var(--rig-bed) * -100%);
+  will-change: translate, transform;
 }
 .rig__rail {
   position: absolute;
@@ -175,14 +220,17 @@
   right: 0;
 }
 
+/* As wide as the title, with the head on its left edge. */
 .rig__track {
   position: absolute;
   inset: 0;
+  translate: 3% 0;
+  will-change: translate, transform;
 }
 .rig__head {
   position: absolute;
   bottom: 0;
-  left: calc(var(--rig-x) * 100%);
+  left: 0;
   width: var(--head-w);
   height: var(--head-h);
   translate: -50% 0;
@@ -203,22 +251,126 @@
   background: radial-gradient(circle, rgb(255 255 255 / 0.95) 0 20%, rgb(79 156 232 / 0.55) 45%, transparent 70%);
   opacity: 0;
 }
+
+/* ---------- Heating ---------- */
+
+/* The head runs to the left end stop, taps it, then the bar drops to the bed. */
+:root[data-boot="heat"] .rig__track {
+  animation: rig-home-x calc(var(--heat) * 0.75) var(--ease) both;
+}
+:root[data-boot="heat"] .rig__gantry {
+  animation: rig-home-z calc(var(--heat) * 0.75) var(--ease) both;
+}
 :root[data-boot="heat"] .rig__glow {
   animation: rig-glow 760ms ease-in-out infinite alternate;
 }
+@keyframes rig-home-x {
+  0% {
+    transform: translateX(47%);
+  }
+  40% {
+    transform: none;
+  }
+  47% {
+    transform: translateX(3%);
+  }
+  54%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes rig-home-z {
+  0%,
+  40% {
+    transform: translateY(-0.7em);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes rig-glow {
+  from {
+    opacity: 0.15;
+    scale: 0.7;
+  }
+  to {
+    opacity: 0.9;
+    scale: 1;
+  }
+}
+
+/* ---------- Printing ---------- */
+
 :root[data-boot="print"] .rig__glow {
   opacity: 1;
 }
-
-/*
- * Homing: the head runs to the left end stop, taps it, then the gantry drops to
- * the bed. Done with transforms, which keep moving while the page's scripts load.
- */
-:root[data-boot="heat"] .rig__track {
-  animation: rig-home-x 720ms var(--ease) both;
+:root[data-boot="print"] .rig__veil {
+  animation: rig-cover-up var(--print) steps(var(--layers), end) both;
 }
-:root[data-boot="heat"] .rig__gantry {
-  animation: rig-home-z 720ms var(--ease) both;
+:root[data-boot="print"] .rig__ghost {
+  opacity: 1;
+  animation: rig-ghost-down var(--print) steps(var(--layers), end) both;
+}
+:root[data-boot="print"] .rig__row {
+  animation: rig-lay calc(var(--pass) * 2) linear calc(var(--layers) / 2) both;
+}
+:root[data-boot="print"] .rig__row-in {
+  animation: rig-lay-back calc(var(--pass) * 2) linear calc(var(--layers) / 2) both;
+}
+:root[data-boot="print"] .rig__gantry {
+  animation: rig-climb var(--print) steps(var(--layers), start) both;
+}
+:root[data-boot="print"] .rig__track {
+  animation: rig-pass var(--pass) linear var(--layers) alternate both;
+}
+@keyframes rig-cover-up {
+  to {
+    translate: 0 calc((var(--rig-bed) - var(--rig-top)) * 100%);
+  }
+}
+@keyframes rig-ghost-down {
+  to {
+    translate: 0 calc((var(--rig-top) - var(--rig-bed)) * 100%);
+  }
+}
+/* Two layers: uncovered from the left, then the next one from the right. */
+@keyframes rig-lay {
+  0% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 100% 0;
+  }
+  50.001% {
+    translate: 0 0;
+  }
+  100% {
+    translate: -100% 0;
+  }
+}
+@keyframes rig-lay-back {
+  0% {
+    translate: 0 0;
+  }
+  50% {
+    translate: -100% 0;
+  }
+  50.001% {
+    translate: 0 0;
+  }
+  100% {
+    translate: 100% 0;
+  }
+}
+@keyframes rig-climb {
+  to {
+    translate: 0 calc(var(--rig-top) * -100%);
+  }
+}
+@keyframes rig-pass {
+  to {
+    translate: 97% 0;
+  }
 }
 
 /* ---------- Status line ---------- */
@@ -237,22 +389,33 @@
   white-space: nowrap;
   color: var(--c-navy);
 }
-/* The temperature rolls up like a display: a column of numbers slid up one at a time. */
-.rig__temp {
+/* Numbers count by rolling up like a display: a column of them, slid up one at a time. */
+.rig__roll {
   display: inline-block;
   height: 1.2em;
   overflow: hidden;
   vertical-align: bottom;
 }
-.rig__temp-roll {
+.rig__strip {
   display: grid;
   text-align: right;
 }
-.rig__temp-roll > span {
+.rig__strip > span {
   height: 1.2em;
 }
-:root[data-boot="heat"] .rig__temp-roll {
-  animation: rig-heat 720ms steps(var(--steps), jump-none) 260ms both;
+:root[data-boot="heat"] .rig__heat .rig__strip {
+  animation: rig-roll calc(var(--heat) * 0.72) steps(var(--steps), jump-none) calc(var(--heat) * 0.2) both;
+}
+:root[data-boot="print"] .rig__job .rig__strip {
+  animation: rig-roll var(--print) steps(var(--steps), jump-none) both;
+}
+:root[data-boot="lift"] .rig__job .rig__strip {
+  translate: 0 calc(-1.2em * (var(--steps) - 1));
+}
+@keyframes rig-roll {
+  to {
+    translate: 0 calc(-1.2em * (var(--steps) - 1));
+  }
 }
 .rig__job,
 .rig__bar {
@@ -279,16 +442,28 @@
   border-radius: inherit;
   background: var(--c-navy);
   transform-origin: left;
-  scale: var(--rig-p) 1;
+}
+:root[data-boot="print"] .rig__bar::after {
+  animation: rig-fill var(--print) linear both;
+}
+@keyframes rig-fill {
+  from {
+    scale: 0 1;
+  }
 }
 
 /* ---------- Clearing away ---------- */
 
+/* From where the print ended: top layer, right-hand side. */
+:root[data-boot="lift"] .rig__track {
+  translate: 97% 0;
+}
 :root[data-boot="lift"] .rig__gantry {
-  translate: 0 -70vh;
+  translate: 0 calc(var(--rig-top) * -100%);
+  transform: translateY(-70vh);
   opacity: 0;
   transition:
-    translate 800ms var(--ease),
+    transform 800ms var(--ease),
     opacity 350ms var(--ease-soft) 380ms;
 }
 :root[data-boot="lift"] .rig__bed {
@@ -298,51 +473,7 @@
     translate 650ms var(--ease) 120ms,
     opacity 300ms var(--ease-soft) 300ms;
 }
-:root[data-boot="lift"] .rig__ghost {
-  opacity: 0;
-  transition: opacity 300ms var(--ease-soft) 150ms;
-}
 :root[data-boot="lift"] .rig__status {
   opacity: 0;
   transition: opacity 160ms var(--ease-soft);
-}
-
-@keyframes rig-home-x {
-  0% {
-    translate: 47% 0;
-  }
-  40% {
-    translate: 0 0;
-  }
-  47% {
-    translate: 3% 0;
-  }
-  54%,
-  100% {
-    translate: 0 0;
-  }
-}
-@keyframes rig-home-z {
-  0%,
-  40% {
-    translate: 0 -0.7em;
-  }
-  100% {
-    translate: 0 0;
-  }
-}
-@keyframes rig-heat {
-  to {
-    translate: 0 calc(-1.2em * (var(--steps) - 1));
-  }
-}
-@keyframes rig-glow {
-  from {
-    opacity: 0.15;
-    scale: 0.7;
-  }
-  to {
-    opacity: 0.9;
-    scale: 1;
-  }
 }

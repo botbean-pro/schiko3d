@@ -12,7 +12,7 @@ const base = process.env.SITE_BASE;
 export default {
   ssr: !base,
   prerender: Boolean(base),
-  basename: base ?? "/",
+  basename: base || "/",
   async buildEnd({ reactRouterConfig }) {
     if (base) await arrangeForGitHubPages(path.join(reactRouterConfig.buildDirectory, "client"), base);
   },

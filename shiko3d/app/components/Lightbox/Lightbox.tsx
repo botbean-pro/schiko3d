@@ -46,6 +46,7 @@ export function Lightbox({ images, alt, index, onIndexChange, onClose }: Lightbo
             images={images}
             alt={alt}
             radius={radii.xl}
+            sizes="(min-width: 1248px) 1200px, 100vw"
             index={index ?? last}
             onIndexChange={onIndexChange}
             arrows

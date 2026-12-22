@@ -35,8 +35,16 @@ export function Shop({ categories, products, onOpen }: ShopProps) {
   const shown = filter === ALL ? ordered : inCategory(filter);
   const active = categories.find((c) => c.id === filter);
 
+  // The cards only animate once someone picks a section. Otherwise the browser may also do it
+  // while the page loads, which freezes the screen for a moment on phones.
+  const [animated, setAnimated] = useState(false);
+  const card = animated ? ({ enter: "card-in", exit: "card-out" } as const) : ({ default: "none" } as const);
+
   // Inside a transition, so the cards glide to their new places (where the browser supports it).
-  const pick = (id: string) => startTransition(() => setFilter(id));
+  const pick = (id: string) => {
+    setAnimated(true);
+    startTransition(() => setFilter(id));
+  };
 
   return (
     <section id="shop" className="shop" aria-labelledby="shop-title">
@@ -69,7 +77,7 @@ export function Shop({ categories, products, onOpen }: ShopProps) {
 
         <ul className="shop__grid">
           {shown.map((product) => (
-            <ViewTransition key={product.id} enter="card-in" exit="card-out">
+            <ViewTransition key={product.id} {...card}>
               <li className="shop__cell">
                 <ProductCard product={product} onOpen={onOpen} headingLevel={3} />
               </li>
@@ -77,7 +85,7 @@ export function Shop({ categories, products, onOpen }: ShopProps) {
           ))}
           {filter === ALL &&
             upcoming.map((category) => (
-              <ViewTransition key={category.id} enter="card-in" exit="card-out">
+              <ViewTransition key={category.id} {...card}>
                 <li className="shop__cell">
                   <SoonTile category={category} />
                 </li>

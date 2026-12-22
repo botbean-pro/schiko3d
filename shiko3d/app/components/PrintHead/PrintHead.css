@@ -1,22 +1,33 @@
+/* :where() so a class that places it (position: absolute) always wins. */
+:where(.phead) {
+  position: relative;
+}
 .phead {
   display: block;
   aspect-ratio: 64 / 74;
-  height: auto;
+}
+.phead__body,
+.phead__fan {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   overflow: visible;
+}
+.phead__body {
   filter: drop-shadow(0 6px 8px rgb(13 43 107 / 0.2));
 }
-
 .phead__fan {
-  transform-box: view-box;
-  transform-origin: 32px 22px;
+  transform-origin: 50% calc(22 / 74 * 100%);
 }
 .phead--spinning .phead__fan {
   animation: phead-spin 480ms linear infinite;
 }
 
+/* transform, not rotate: browsers can only run that one on the graphics chip for an <svg>. */
 @keyframes phead-spin {
   to {
-    rotate: 360deg;
+    transform: rotate(360deg);
   }
 }
 

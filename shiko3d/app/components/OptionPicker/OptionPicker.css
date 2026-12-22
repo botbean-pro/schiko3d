@@ -67,8 +67,10 @@
     box-shadow var(--dur-quick) var(--ease-soft),
     transform var(--dur-quick) var(--ease);
 }
-.opick__choice:hover .opick__swatch {
-  transform: scale(1.08);
+@media (hover: hover) {
+  .opick__choice:hover .opick__swatch {
+    transform: scale(1.08);
+  }
 }
 .opick__input:checked + .opick__swatch {
   box-shadow:
@@ -94,8 +96,10 @@
     color var(--dur-quick) var(--ease-soft),
     scale 140ms var(--ease);
 }
-.opick__choice:hover .opick__pill {
-  --sq-fill: var(--c-sky-soft);
+@media (hover: hover) {
+  .opick__choice:hover .opick__pill {
+    --sq-fill: var(--c-sky-soft);
+  }
 }
 .opick__input:checked + .opick__pill {
   color: var(--c-white);
@@ -142,8 +146,10 @@
   --sq-stroke-width: 3px;
   transition: scale 140ms var(--ease);
 }
-.opick__choice--box:hover .opick__box {
-  --sq-fill: var(--c-sky-soft);
+@media (hover: hover) {
+  .opick__choice--box:hover .opick__box {
+    --sq-fill: var(--c-sky-soft);
+  }
 }
 .opick__input:checked + .opick__box {
   --sq-fill: var(--c-white);

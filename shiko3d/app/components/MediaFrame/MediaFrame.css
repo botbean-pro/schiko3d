@@ -6,7 +6,7 @@
 /* All photos side by side; sliding the strip shows the next one. */
 .media__strip {
   display: flex;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
   width: 100%;
   height: 100%;
   transform: translateX(calc(var(--idx, 0) * -100%));
@@ -73,10 +73,12 @@
     background var(--dur-quick) var(--ease-soft),
     transform var(--dur-quick) var(--ease);
 }
-.media__arrow:hover,
-.media__zoom:hover {
-  background: var(--c-white);
-  transform: scale(1.08);
+@media (hover: hover) {
+  .media__arrow:hover,
+  .media__zoom:hover {
+    background: var(--c-white);
+    transform: scale(1.08);
+  }
 }
 .media__arrow:focus-visible,
 .media__zoom:focus-visible {
@@ -98,6 +100,13 @@
   right: 10px;
   width: 36px;
   height: 36px;
+}
+
+@media (pointer: coarse) {
+  .media__zoom {
+    width: 44px;
+    height: 44px;
+  }
 }
 
 .media__dots {

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { CSSProperties } from "react";
+import type { CSSProperties, PointerEvent } from "react";
 import { radii } from "~/config/theme";
 import type { Product } from "~/data/products";
 import { formatPrice } from "~/lib/format";
@@ -47,10 +47,20 @@ export function ProductCard({ product, onOpen, headingLevel = 4, className }: Pr
       className={`pcard${soldOut ? " pcard--soldout" : ""}${className ? ` ${className}` : ""}`}
       radius={radii.xl}
       data-fly-root=""
-      onPointerEnter={() => setHovered(true)}
+      // Only for a mouse: a tap would start loading every photo just as the popup opens.
+      onPointerEnter={(event: PointerEvent) => setHovered(event.pointerType === "mouse")}
       onPointerLeave={() => setHovered(false)}
     >
-      <MediaFrame className="pcard__media" images={images} alt="" seed={product.id} radius={radii.lg} fit="cover" playing={hovered} />
+      <MediaFrame
+        className="pcard__media"
+        images={images}
+        alt=""
+        seed={product.id}
+        radius={radii.lg}
+        fit="cover"
+        sizes="(max-width: 560px) 45vw, 300px"
+        playing={hovered}
+      />
       <div className="pcard__body">
         <Heading className="pcard__title">
           <button type="button" className="pcard__open" onClick={() => onOpen?.(product)}>

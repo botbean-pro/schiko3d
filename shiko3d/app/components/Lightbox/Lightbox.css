@@ -32,6 +32,18 @@
   margin-top: -26px;
 }
 
+/* Phones: the photo gets the full width. */
+@media (max-width: 720px) {
+  .lightbox {
+    padding: 8px;
+  }
+  .lightbox__frame .media__arrow {
+    width: 44px;
+    height: 44px;
+    margin-top: -22px;
+  }
+}
+
 .lightbox__close {
   position: fixed;
   top: 18px;

@@ -72,6 +72,7 @@ export function CartDrawer() {
                     seed={line.product.id}
                     radius={radii.sm}
                     fit="cover"
+                    sizes="72px"
                   />
                   <div className="cartd__info">
                     <p className="cartd__name">{line.product.name}</p>

@@ -13,6 +13,8 @@ export type FloatingItem<T = unknown> = {
   shape?: "tile" | "cutout" | "circle";
   /** "dark" = dark blue tile with white text. */
   tone?: "light" | "dark";
+  /** Also show it on phones, where there's room for fewer. Default true. */
+  onPhones?: boolean;
   /** Anything you want back when the item is inspected. */
   data?: T;
 };

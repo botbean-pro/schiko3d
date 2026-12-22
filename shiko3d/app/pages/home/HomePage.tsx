@@ -13,13 +13,14 @@ type Inspected = { product: Product; selection?: Selection };
  * Decides what floats in the hero. By default: every product marked
  * `floating`, repeated `copiesPerProduct` times. Copies take turns showing each
  * variant's hero cut-out (`floatImage`: sword, pickaxe, axe...), and opening
- * one starts the popup on that variant. No cut-outs yet = name tiles. Replace this with any list you like; each item just needs an
- * id, a label and (ideally) an image.
+ * one starts the popup on that variant. No cut-outs yet = name tiles. Replace
+ * this with any list you like; each item just needs an id, a label and
+ * (ideally) an image.
  */
 function buildFloatingItems(list: Product[]): FloatingItem<Inspected>[] {
   const darkEvery = site.hero.darkTileEvery;
   let index = 0;
-  return list
+  const all = list
     .filter((product) => product.floating)
     .flatMap((product) => {
       const options = typeof product.floating === "object" ? product.floating : {};
@@ -29,7 +30,7 @@ function buildFloatingItems(list: Product[]): FloatingItem<Inspected>[] {
         index++;
         const circle = options.shape === "circle";
         const photo = photos.length > 0 ? photos[copy % photos.length] : undefined;
-        return {
+        const item: FloatingItem<Inspected> = {
           id: `${product.id}-${copy}`,
           label: product.name,
           image: photo?.image,
@@ -38,9 +39,19 @@ function buildFloatingItems(list: Product[]): FloatingItem<Inspected>[] {
           shape: options.shape,
           tone: darkEvery > 0 && index % darkEvery === 0 ? "dark" : "light",
           data: { product, selection: photo?.selection },
-        } satisfies FloatingItem<Inspected>;
+        };
+        return { item, copy };
       });
     });
+
+  // Phones have room for fewer: the ones with a picture first, then one of each product, then more copies.
+  const phones = new Set(
+    [...all]
+      .sort((a, b) => Number(!a.item.image) - Number(!b.item.image) || a.copy - b.copy)
+      .slice(0, site.hero.phoneItems)
+      .map(({ item }) => item.id),
+  );
+  return all.map(({ item }) => ({ ...item, onPhones: phones.has(item.id) }));
 }
 
 export function HomePage() {

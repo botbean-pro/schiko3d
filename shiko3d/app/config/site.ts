@@ -22,12 +22,14 @@ export type SiteConfig = {
     cta: { label: string; to: string };
     /** How-to line under the hero, for mouse users. */
     hint: string;
-    /** Same, for phones and tablets. */
+    /** Same, for phones and tablets, where things float by themselves and a tap opens them. */
     hintTouch: string;
     /** How many times each floating product appears in the hero. */
     copiesPerProduct: number;
     /** Products with more variant photos than that get one copy per photo, up to this many. */
     maxCopiesPerProduct: number;
+    /** How many of them float on phones, where there's less room. */
+    phoneItems: number;
     /** Every Nth floating tile is dark blue instead of white. 0 turns it off. */
     darkTileEvery: number;
   };
@@ -64,9 +66,10 @@ export const site: SiteConfig = {
     tagline: "3D-printed keychains, pen stands and more.",
     cta: { label: "Browse the shop", to: "/#shop" },
     hint: "Grab anything and throw it. Right-click or press and hold to see details.",
-    hintTouch: "Drag anything to throw it. Press and hold to see details.",
+    hintTouch: "Tap anything to see it up close.",
     copiesPerProduct: 3,
     maxCopiesPerProduct: 4,
+    phoneItems: 6,
     darkTileEvery: 3,
   },
 

@@ -10,6 +10,8 @@
     "typecheck": "react-router typegen && tsc"
   },
   "dependencies": {
+    "@fontsource-variable/figtree": "^5.3.1",
+    "@fontsource/bagel-fat-one": "^5.3.1",
     "@react-router/node": "^8.5.4",
     "@react-router/serve": "^8.5.4",
     "isbot": "^5.1.36",
@@ -27,6 +29,7 @@
     "@types/react-dom": "^19.3.0",
     "tailwindcss": "^4.2.2",
     "typescript": "^5.9.3",
-    "vite": "^8.0.3"
+    "vite": "^8.0.3",
+    "vite-imagetools": "^12.0.2"
   }
 }

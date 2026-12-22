@@ -7,32 +7,27 @@ import { CartDrawer } from "./components/Cart/CartDrawer";
 import { Button } from "./components/Button/Button";
 import { PrintedText } from "./components/PrintedText/PrintedText";
 import { introScript } from "./lib/intro";
+import titleFont from "@fontsource/bagel-fat-one/files/bagel-fat-one-latin-400-normal.woff2?url";
+import textFont from "@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2?url";
+import "@fontsource/bagel-fat-one/latin-400.css";
+import "@fontsource-variable/figtree/wght.css";
 import "./app.css";
 
-export const links: Route.LinksFunction = () => [
-  { rel: "preconnect", href: "https://fonts.googleapis.com" },
-  {
-    rel: "preconnect",
-    href: "https://fonts.gstatic.com",
-    crossOrigin: "anonymous",
-  },
-  {
-    rel: "stylesheet",
-    href: "https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Figtree:ital,wght@0,400..800;1,400..800&display=swap",
-  },
-];
+/** The fonts come with the site and start loading right away, because the intro prints the title in one of them. */
+export const links: Route.LinksFunction = () =>
+  [titleFont, textFont].map((href) => ({ rel: "preload", as: "font", type: "font/woff2", href, crossOrigin: "anonymous" }));
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
-    // The intro script below may add data-boot to <html> before React loads.
+    // The intro script below adds data-boot to <html> before React loads.
     <html lang="en" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="theme-color" content="#bfe0ff" />
-        <script dangerouslySetInnerHTML={{ __html: introScript }} />
         <Meta />
         <Links />
+        <script dangerouslySetInnerHTML={{ __html: introScript }} />
       </head>
       <body>
         {children}

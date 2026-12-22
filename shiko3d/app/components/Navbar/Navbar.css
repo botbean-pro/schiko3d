@@ -43,11 +43,32 @@
   list-style: none;
 }
 
+/* A taller tap area for fingers, without making the bar taller. */
+@media (pointer: coarse) {
+  .nav__brand {
+    padding-block: 11px;
+  }
+}
+
 @media (max-width: 420px) {
   .nav__bar {
     padding-left: 16px;
   }
   .nav__brand {
     font-size: 1.25rem;
+  }
+}
+
+/* The smallest phones: tighter, so the cart still fits in the bar. */
+@media (max-width: 350px) {
+  .nav__bar {
+    gap: 6px;
+    padding-left: 12px;
+  }
+  .nav__links {
+    gap: 2px;
+  }
+  .nav__links .btn {
+    padding-inline: 0.7em;
   }
 }

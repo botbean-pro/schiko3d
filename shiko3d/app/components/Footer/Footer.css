@@ -36,10 +36,18 @@
   font-weight: 600;
   text-decoration: none;
 }
-.footer__links a:hover {
-  color: var(--c-white);
-  text-decoration: underline;
-  text-underline-offset: 4px;
+@media (hover: hover) {
+  .footer__links a:hover {
+    color: var(--c-white);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+@media (pointer: coarse) {
+  .footer__links a {
+    display: inline-block;
+    padding: 9px 4px;
+  }
 }
 
 .footer__note {

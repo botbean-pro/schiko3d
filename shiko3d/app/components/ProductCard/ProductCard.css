@@ -6,10 +6,16 @@
   height: 100%;
   padding: 12px 12px 14px;
   --sq-fill: var(--c-mist);
+  transition: scale 160ms var(--ease);
+}
+.pcard:has(.pcard__open:active) {
+  scale: 0.98;
 }
 
-.pcard:has(.pcard__open:hover) {
-  --sq-fill: var(--c-sky-soft);
+@media (hover: hover) {
+  .pcard:has(.pcard__open:hover) {
+    --sq-fill: var(--c-sky-soft);
+  }
 }
 
 .pcard:has(.pcard__open:focus-visible) > .sq__bg > .sq__ring {
@@ -80,8 +86,10 @@
   pointer-events: none;
   transition: rotate 420ms var(--ease);
 }
-.pcard:hover .pcard__sticker {
-  rotate: 4deg;
+@media (hover: hover) {
+  .pcard:hover .pcard__sticker {
+    rotate: 4deg;
+  }
 }
 .pcard__from {
   margin-bottom: 2px;
@@ -131,7 +139,46 @@
   color: var(--c-navy);
 }
 
+/* Phones: small cards, two per row (see Shop.css). The one-liner is still in the popup. */
+@media (max-width: 560px) {
+  .pcard {
+    gap: 10px;
+    padding: 8px 8px 10px;
+  }
+  .pcard__body {
+    padding: 0 4px;
+  }
+  .pcard__title {
+    font-size: 1.125rem;
+  }
+  .pcard__blurb {
+    display: none;
+  }
+  .pcard__sticker {
+    width: 56px;
+    font-size: 0.9375rem;
+    box-shadow:
+      0 0 0 3px var(--c-white),
+      0 6px 12px rgb(13 43 107 / 0.28);
+  }
+  .pcard__from {
+    margin-bottom: 1px;
+    font-size: 0.625rem;
+  }
+  .pcard__foot {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding-left: 0;
+  }
+  .pcard__opts {
+    gap: 4px 10px;
+    padding-left: 4px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .pcard,
   .pcard__sticker {
     transition: none;
   }

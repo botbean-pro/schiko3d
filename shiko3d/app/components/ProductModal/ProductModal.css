@@ -157,26 +157,93 @@ html:has(.pmodal[open]) {
   padding: 0;
   --sq-fill: var(--c-mist);
 }
-.pmodal__close:hover {
-  --sq-fill: var(--c-sky-soft);
+@media (hover: hover) {
+  .pmodal__close:hover {
+    --sq-fill: var(--c-sky-soft);
+  }
 }
 
+/*
+ * Phones: photo on top, choices under it. The X and the buttons stay on screen
+ * while you scroll through the choices.
+ */
 @media (max-width: 720px) {
   .pmodal {
-    padding: 12px;
+    padding: 8px;
   }
   .pmodal__card {
-    grid-template-columns: 1fr;
-    gap: 18px;
-    padding: 12px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 10px;
+  }
+  .pmodal__media {
+    grid-area: 1 / 1;
+    aspect-ratio: 4 / 3;
+  }
+  .pmodal__media .media__img--contain {
+    padding: 0;
+  }
+  /* The corner is taken by the X. */
+  .pmodal__media .media__zoom {
+    top: auto;
+    bottom: 10px;
   }
   .pmodal__info {
-    padding: 0 8px 8px;
+    grid-area: 2 / 1;
+    gap: 10px;
+    padding: 0 8px;
   }
+  .pmodal__title {
+    font-size: 1.75rem;
+  }
+  .pmodal__desc {
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+  .pmodal__options {
+    gap: 14px;
+  }
+  /* Spans both rows, so it can stick to the top of the screen all the way down. */
   .pmodal__close {
-    top: 22px;
-    right: 22px;
+    position: sticky;
+    top: 8px;
+    z-index: 4;
+    grid-area: 1 / 1 / 3 / 2;
+    place-self: start end;
+    margin: 8px 8px 0 0;
     --sq-fill: var(--c-white);
+    --sq-shadow: drop-shadow(0 4px 10px rgb(13 43 107 / 0.2));
+  }
+}
+
+/* On any small screen, "Add to cart" stays in reach at the bottom. */
+@media (max-width: 720px), (max-height: 560px) {
+  .pmodal {
+    padding: 8px;
+  }
+  .pmodal__actions {
+    position: sticky;
+    bottom: -8px; /* down to the screen's edge, past the popup's own padding */
+    z-index: 3;
+    flex-wrap: nowrap;
+    gap: 8px;
+    margin-bottom: -8px;
+    padding: 22px 0 16px;
+    /* The choices fade out behind the buttons. */
+    background: linear-gradient(to top, var(--c-white) 76%, rgb(255 255 255 / 0));
+    pointer-events: none;
+  }
+  .pmodal__actions .btn {
+    flex: 1 1 auto;
+    padding-inline: 1em;
+    pointer-events: auto;
+  }
+}
+/* A phone held sideways: the X stays put while you scroll. */
+@media (min-width: 721px) and (max-height: 560px) {
+  .pmodal__close {
+    position: fixed;
+    z-index: 4;
   }
 }
 
