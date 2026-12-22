@@ -22,7 +22,7 @@
 
 .sq__fill {
   fill: var(--sq-fill);
-  transition: fill 160ms ease;
+  transition: fill var(--dur-quick) var(--ease-soft);
 }
 
 /* Drawn twice as wide and clipped to the shape, so the border sits fully inside. */
@@ -30,6 +30,7 @@
   fill: none;
   stroke: var(--sq-stroke);
   stroke-width: calc(var(--sq-stroke-width) * 2);
+  transition: stroke var(--dur-quick) var(--ease-soft);
 }
 
 .sq__ring {

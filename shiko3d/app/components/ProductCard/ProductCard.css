@@ -2,6 +2,7 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
+  width: 100%;
   height: 100%;
   padding: 12px 12px 14px;
   --sq-fill: var(--c-mist);
@@ -19,15 +20,18 @@
 .pcard__media {
   aspect-ratio: 1;
 }
+.pcard--soldout .pcard__media {
+  opacity: 0.6;
+}
 
 .pcard__body {
   display: grid;
-  gap: 4px;
+  gap: 6px;
   padding: 0 8px;
 }
 
 .pcard__title {
-  font: 700 1.125rem/1.3 var(--font-body);
+  font: 400 1.375rem/1.1 var(--font-display);
   color: var(--c-navy);
 }
 
@@ -54,6 +58,38 @@
   color: var(--c-text-soft);
 }
 
+/* The price, as a round sticker on the photo's corner, like the ones on the floating cut-outs. */
+.pcard__sticker {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  z-index: 2;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  width: 72px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font: 800 1.125rem/1 var(--font-body);
+  color: var(--c-white);
+  background: var(--c-navy);
+  box-shadow:
+    0 0 0 4px var(--c-white),
+    0 8px 16px rgb(13 43 107 / 0.28);
+  rotate: -10deg;
+  pointer-events: none;
+  transition: rotate 420ms var(--ease);
+}
+.pcard:hover .pcard__sticker {
+  rotate: 4deg;
+}
+.pcard__from {
+  margin-bottom: 2px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: var(--c-sky);
+}
+
 .pcard__foot {
   position: relative;
   z-index: 2;
@@ -69,17 +105,11 @@
   --sq-fill: var(--c-white);
 }
 
-.pcard__price {
-  font: 800 1.125rem/1 var(--font-body);
-  color: var(--c-navy);
-}
-
 .pcard__opts {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 14px;
-  margin-top: 4px;
   list-style: none;
 }
 
@@ -101,11 +131,8 @@
   color: var(--c-navy);
 }
 
-.pcard__sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+@media (prefers-reduced-motion: reduce) {
+  .pcard__sticker {
+    transition: none;
+  }
 }

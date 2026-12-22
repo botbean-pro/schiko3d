@@ -1,0 +1,27 @@
+.phead {
+  display: block;
+  aspect-ratio: 64 / 74;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 6px 8px rgb(13 43 107 / 0.2));
+}
+
+.phead__fan {
+  transform-box: view-box;
+  transform-origin: 32px 22px;
+}
+.phead--spinning .phead__fan {
+  animation: phead-spin 480ms linear infinite;
+}
+
+@keyframes phead-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phead--spinning .phead__fan {
+    animation: none;
+  }
+}

@@ -1,14 +1,17 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useLocation } from "react-router";
 import { site } from "~/config/site";
 import { smoothHashClick } from "~/lib/scroll";
 import { radii } from "~/config/theme";
 import { Button } from "~/components/Button/Button";
+import { PrintedText } from "~/components/PrintedText/PrintedText";
 import { Blob, Wave } from "~/components/Shapes/Shapes";
 import { Squircle } from "~/components/Squircle/Squircle";
 import { FloatingBackground, type FloatingItem } from "../../components/FloatingBackground/FloatingBackground";
-import { HeroTitle } from "../../components/HeroTitle/HeroTitle";
+import { PrintRig } from "./PrintRig";
+import { startPrintIntro } from "./printIntro";
 import "./Hero.css";
+import "./PrintIntro.css";
 
 export type HeroProps<T> = {
   /** Things floating behind the title. */
@@ -22,6 +25,9 @@ export function Hero<T>({ items, onInspect }: HeroProps<T>) {
   // and bounce off the hint so it stays readable.
   const contentRef = useRef<HTMLDivElement>(null);
   const hintRef = useRef<HTMLElement>(null);
+
+  // First visit: print the title in place (see lib/intro.ts).
+  useEffect(() => startPrintIntro(), []);
 
   return (
     <section className="hero" aria-labelledby="hero-title">
@@ -40,7 +46,10 @@ export function Hero<T>({ items, onInspect }: HeroProps<T>) {
       />
 
       <div ref={contentRef} className="hero__content">
-        <HeroTitle id="hero-title" text={site.name} />
+        <div className="hero__print">
+          <PrintedText as="h1" id="hero-title" className="htitle" text={site.name} drop />
+          <PrintRig text={site.name} />
+        </div>
         <p className="hero__tagline">{site.hero.tagline}</p>
         <Button
           className="hero__cta"

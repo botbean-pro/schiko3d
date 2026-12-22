@@ -79,10 +79,12 @@ export const site: SiteConfig = {
   checkout: { whatsapp: "", email: "" },
 
   // Tweak how the hero items move. See FloatingBackground/physics.ts for what each one does.
+  // bounciness: 0 = thud, 1 = superball. airFriction: higher = throws slow down sooner.
   physics: {
     gravity: 0,
-    bounciness: 0.86,
-    idleDrift: 0.7,
+    bounciness: 0.55,
+    airFriction: 0.02,
+    idleDrift: 0.45,
   },
 
   footer: {

@@ -1,5 +1,6 @@
-import { useEffect, useRef } from "react";
+import { useRef, useState } from "react";
 import { radii } from "~/config/theme";
+import { useDialog } from "~/lib/useDialog";
 import { Button } from "~/components/Button/Button";
 import { MediaFrame } from "~/components/MediaFrame/MediaFrame";
 import "./Lightbox.css";
@@ -19,20 +20,18 @@ export type LightboxProps = {
  */
 export function Lightbox({ images, alt, index, onIndexChange, onClose }: LightboxProps) {
   const ref = useRef<HTMLDialogElement>(null);
-  const open = index !== null;
+  const { shown, onCancel } = useDialog(ref, index !== null, onClose);
 
-  useEffect(() => {
-    const dialog = ref.current;
-    if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
-    if (!open && dialog.open) dialog.close();
-  }, [open]);
+  // While it fades out, it keeps showing the photo it was on.
+  const [last, setLast] = useState(index ?? 0);
+  if (index !== null && index !== last) setLast(index);
 
   return (
     <dialog
       ref={ref}
       className="lightbox"
       aria-label={`${alt} photos`}
+      onCancel={onCancel}
       onClose={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -40,14 +39,14 @@ export function Lightbox({ images, alt, index, onIndexChange, onClose }: Lightbo
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      {open && (
+      {shown && (
         <>
           <MediaFrame
             className="lightbox__frame"
             images={images}
             alt={alt}
             radius={radii.xl}
-            index={index}
+            index={index ?? last}
             onIndexChange={onIndexChange}
             arrows
             dots

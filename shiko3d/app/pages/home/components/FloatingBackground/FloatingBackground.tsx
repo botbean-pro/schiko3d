@@ -7,6 +7,9 @@ import { FloatingTile } from "./FloatingTile";
 import type { FloatingItem } from "./types";
 import "./FloatingBackground.css";
 
+/** Longest the items wait for the page's fonts before they appear anyway (ms). */
+const FONT_WAIT_MS = 1200;
+
 export type { FloatingItem } from "./types";
 
 export type FloatingBackgroundProps<T> = {
@@ -60,7 +63,9 @@ export function FloatingBackground<T>({
     let cancelled = false;
 
     // Loaded on demand so the physics engine never runs on the server or blocks first paint.
-    import("matter-js").then((mod) => {
+    // It also waits (briefly) for the fonts, so the text that items start clear of has its final size.
+    const fontsReady = Promise.race([document.fonts?.ready, new Promise((resolve) => setTimeout(resolve, FONT_WAIT_MS))]);
+    Promise.all([import("matter-js"), fontsReady]).then(([mod]) => {
       if (cancelled) return;
       const Matter = ((mod as { default?: typeof MatterJS }).default ?? mod) as typeof MatterJS;
       const { items, obstacles, keepClear, physics } = latest.current;

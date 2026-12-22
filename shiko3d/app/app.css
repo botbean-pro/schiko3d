@@ -22,6 +22,18 @@
 
   /* Height taken by the floating navbar, used for scroll offsets. */
   --nav-h: 84px;
+
+  /*
+   * Motion. Everything eases in and out: starts gently, glides, settles.
+   * --ease for things that move (popups, the cart, photos), --ease-soft for
+   * small fades and hovers.
+   */
+  --ease: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-soft: cubic-bezier(0.37, 0, 0.63, 1);
+  --dur-quick: 200ms; /* hovers, colors */
+  --dur-open: 340ms; /* popups and the cart opening */
+  --dur-close: 260ms; /* and closing, a little quicker */
+  --dur-photo: 420ms; /* photos changing */
 }
 
 @theme {
@@ -40,6 +52,13 @@ body {
   color: var(--c-text);
   background: var(--c-white);
   -webkit-font-smoothing: antialiased;
+  /* Short pages still put the footer at the bottom of the screen. */
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+body > main {
+  flex: 1 0 auto;
 }
 
 ::selection {
@@ -48,24 +67,37 @@ body {
 }
 
 .page-error {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
   max-width: 760px;
   margin: 0 auto;
-  padding: calc(var(--nav-h) + 64px) 20px 96px;
+  padding: calc(var(--nav-h) + 64px) 20px 120px;
+  text-align: center;
 }
-.page-error h1 {
-  font-family: var(--font-display);
-  font-size: clamp(3rem, 9vw, 6rem);
-  line-height: 1;
-  color: var(--c-navy);
+.page-error__title {
+  font-size: clamp(5rem, 18vw, 10rem);
 }
 .page-error p {
-  margin-top: 12px;
+  max-width: 40ch;
   font-size: 1.125rem;
+  font-weight: 600;
 }
 .page-error pre {
+  justify-self: stretch;
   margin-top: 24px;
+  text-align: left;
   padding: 16px;
   overflow-x: auto;
   font-size: 0.8125rem;
   background: var(--c-mist);
+}
+
+/* Animated page changes (like the shop's section buttons) respect reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }

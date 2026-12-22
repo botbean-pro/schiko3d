@@ -41,6 +41,13 @@ export type MediaFrameProps = {
 };
 
 const SWIPE = 40;
+/** Longest a photo change waits for the new photo to load before fading anyway (ms). */
+const SWAP_WAIT_MS = 900;
+/** How long the old photo takes to fade out. Matches --dur-photo in app.css (ms). */
+const SWAP_FADE_MS = 420;
+
+/** Photos of the option picked before, fading out on top of the new ones. */
+type Leaving = { key: string; list: string[]; index: number; fading: boolean };
 
 /**
  * Photos clipped to a G3 squircle. Without a photo it shows a placeholder with
@@ -85,9 +92,47 @@ export function MediaFrame({
   const interactive = dots || arrows;
   const [armed, setArmed] = useState(interactive);
   const active = playing && count > 1;
+  const strip = useRef<HTMLSpanElement>(null);
 
-  // A new set of photos (another option picked) starts from its cover.
-  useEffect(() => setOwnIndex(0), [listKey]);
+  const empty = count === 0 || failed;
+  const shown = Math.min(index, Math.max(count - 1, 0));
+  const many = !empty && count > 1;
+
+  // Another option picked: the new set starts from its cover, and the old photo stays
+  // on top until the new one can be drawn, then fades away. So the frame never blinks empty.
+  const [seen, setSeen] = useState({ key: listKey, list, index: shown, empty });
+  const [leaving, setLeaving] = useState<Leaving | null>(null);
+  if (seen.key !== listKey) {
+    setSeen({ key: listKey, list, index: shown, empty });
+    setLeaving(seen.empty ? null : { key: seen.key, list: seen.list, index: seen.index, fading: false });
+    if (controlledIndex === undefined) setOwnIndex(0);
+  } else if (seen.index !== shown || seen.empty !== empty) {
+    setSeen({ ...seen, index: shown, empty });
+  }
+
+  useEffect(() => {
+    if (!leaving) return;
+    if (leaving.fading) {
+      // Normally the fade's transitionend clears it; this catches a missed one.
+      const timer = window.setTimeout(() => setLeaving(null), SWAP_FADE_MS + 200);
+      return () => window.clearTimeout(timer);
+    }
+    let done = false;
+    const fade = () => {
+      if (done) return;
+      done = true;
+      if (prefersReducedMotion()) setLeaving(null);
+      else setLeaving((l) => (l && l.key === leaving.key ? { ...l, fading: true } : l));
+    };
+    const timer = window.setTimeout(fade, SWAP_WAIT_MS);
+    const next = strip.current?.children[shown];
+    if (next instanceof HTMLImageElement) next.decode().then(fade, fade);
+    else fade();
+    return () => {
+      done = true;
+      window.clearTimeout(timer);
+    };
+  }, [leaving]);
 
   // Auto-play (shop card hover only). Goes back to the cover when it stops.
   useEffect(() => {
@@ -97,18 +142,53 @@ export function MediaFrame({
     }
     setArmed(true);
     if (prefersReducedMotion()) return;
-    latestSet.current(latestIndex.current + 1);
-    const timer = window.setInterval(() => latestSet.current(latestIndex.current + 1), interval);
-    return () => window.clearInterval(timer);
+    // Slides on only once the next photo has loaded, so it never slides onto an empty frame.
+    let timer = 0;
+    const step = () => {
+      const next = strip.current?.children[(latestIndex.current + 1) % count];
+      const ready = next instanceof HTMLImageElement && next.complete;
+      if (ready) latestSet.current(latestIndex.current + 1);
+      timer = window.setTimeout(step, ready ? interval : 100);
+    };
+    step();
+    return () => window.clearTimeout(timer);
   }, [active, listKey, interval]);
+
+  // Decode the photos either side ahead of time, so sliding to them doesn't stutter.
+  useEffect(() => {
+    if (!armed || !many) return;
+    const photos = strip.current?.children;
+    for (const i of [shown + 1, shown - 1]) {
+      const img = photos?.[(i + count) % count];
+      if (img instanceof HTMLImageElement) img.decode().catch(() => {});
+    }
+  }, [armed, many, shown, count, listKey]);
 
   // Swipe: remember where the press started; a short press is a click.
   const press = useRef<{ x: number; y: number } | null>(null);
   const swiped = useRef(false);
 
-  const empty = count === 0 || failed;
-  const shown = Math.min(index, Math.max(count - 1, 0));
-  const many = !empty && count > 1;
+  const photosOf = (urls: string[], current: boolean) =>
+    urls.map((url, i) =>
+      i === 0 || armed ? (
+        <img
+          key={url}
+          className={`media__img media__img--${fit}`}
+          src={url}
+          alt={current && i === shown ? alt : ""}
+          aria-hidden={current && i === shown ? undefined : true}
+          loading={i === 0 && !interactive ? "lazy" : "eager"}
+          draggable={false}
+          {...(current && count === 1 ? imgProps : null)}
+        />
+      ) : (
+        <span key={url} className="media__img" />
+      ),
+    );
+
+  // The current strip and the one fading out share a keyed list, so the fading one keeps
+  // its <img> elements (already drawn) instead of being rebuilt.
+  const strips = [...(empty ? [] : [{ key: listKey, list, current: true }]), ...(leaving ? [{ ...leaving, current: false }] : [])];
 
   return (
     <Squircle
@@ -116,6 +196,7 @@ export function MediaFrame({
       className={`media${onPhotoClick && !empty ? " media--zoomable" : ""}${className ? ` ${className}` : ""}`}
       radius={radius}
       clip
+      data-swap={leaving?.fading ? "" : undefined}
       onKeyDown={
         arrows && many
           ? (event: KeyboardEvent) => {
@@ -125,7 +206,7 @@ export function MediaFrame({
           : undefined
       }
     >
-      {empty ? (
+      {empty && (
         <span
           className="media__ph"
           {...(alt ? { role: "img", "aria-label": `${alt} (photo coming soon)` } : { "aria-hidden": true })}
@@ -133,58 +214,62 @@ export function MediaFrame({
           <Blob className="media__blob" seed={hashString(seed)} wobble={0.16} />
           {label && <span className="media__label">{label}</span>}
         </span>
-      ) : (
-        <span
-          className="media__strip"
-          style={{ "--idx": shown } as CSSProperties}
-          onPointerDown={
-            arrows && many
-              ? (event) => {
-                  press.current = { x: event.clientX, y: event.clientY };
-                  swiped.current = false;
-                }
-              : undefined
-          }
-          onPointerUp={
-            arrows && many
-              ? (event) => {
-                  const start = press.current;
-                  press.current = null;
-                  if (!start) return;
-                  const dx = event.clientX - start.x;
-                  if (Math.abs(dx) > SWIPE && Math.abs(dx) > Math.abs(event.clientY - start.y)) {
-                    swiped.current = true;
-                    setIndex(shown + (dx < 0 ? 1 : -1));
+      )}
+
+      {strips.map((s) =>
+        s.current ? (
+          <span
+            key={s.key}
+            ref={strip}
+            className="media__strip"
+            style={{ "--idx": shown } as CSSProperties}
+            onPointerDown={
+              arrows && many
+                ? (event) => {
+                    press.current = { x: event.clientX, y: event.clientY };
+                    swiped.current = false;
                   }
-                }
-              : undefined
-          }
-          onClick={
-            onPhotoClick
-              ? () => {
-                  if (!swiped.current) onPhotoClick(shown);
-                  swiped.current = false;
-                }
-              : undefined
-          }
-        >
-          {list.map((url, i) =>
-            i === 0 || armed ? (
-              <img
-                key={url}
-                className={`media__img media__img--${fit}`}
-                src={url}
-                alt={i === shown ? alt : ""}
-                aria-hidden={i === shown ? undefined : true}
-                loading={i === 0 ? "lazy" : "eager"}
-                draggable={false}
-                {...(count === 1 ? imgProps : null)}
-              />
-            ) : (
-              <span key={url} className="media__img" />
-            ),
-          )}
-        </span>
+                : undefined
+            }
+            onPointerUp={
+              arrows && many
+                ? (event) => {
+                    const start = press.current;
+                    press.current = null;
+                    if (!start) return;
+                    const dx = event.clientX - start.x;
+                    if (Math.abs(dx) > SWIPE && Math.abs(dx) > Math.abs(event.clientY - start.y)) {
+                      swiped.current = true;
+                      setIndex(shown + (dx < 0 ? 1 : -1));
+                    }
+                  }
+                : undefined
+            }
+            onClick={
+              onPhotoClick
+                ? () => {
+                    if (!swiped.current) onPhotoClick(shown);
+                    swiped.current = false;
+                  }
+                : undefined
+            }
+          >
+            {photosOf(s.list, true)}
+          </span>
+        ) : (
+          <span
+            key={s.key}
+            className="media__strip media__strip--leaving"
+            data-fading={leaving?.fading ? "" : undefined}
+            style={{ "--idx": leaving?.index ?? 0 } as CSSProperties}
+            aria-hidden="true"
+            onTransitionEnd={(event) => {
+              if (event.target === event.currentTarget && event.propertyName === "opacity") setLeaving(null);
+            }}
+          >
+            {photosOf(s.list, false)}
+          </span>
+        ),
       )}
 
       {onPhotoClick && !empty && (

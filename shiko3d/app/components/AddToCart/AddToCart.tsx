@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Product } from "~/data/products";
 import { cart } from "~/lib/cart";
+import { flyToCart } from "~/lib/flyToCart";
 import { describeSelection, resolveVariant, type Selection } from "~/lib/variants";
 import { Button, type ButtonSize } from "~/components/Button/Button";
 
@@ -14,7 +15,10 @@ export type AddToCartProps = {
   className?: string;
 };
 
-/** Adds the product (and the variant picked) to the cart, then says "Added" for a moment. */
+/**
+ * Adds the product (and the variant picked) to the cart, then says "Added" for
+ * a moment. Its photo flies to the cart from the nearest [data-fly-root]'s photo.
+ */
 export function AddToCart({ product, selection, size = "md", label = "Add to cart", className }: AddToCartProps) {
   const [added, setAdded] = useState(0);
   useEffect(() => {
@@ -37,9 +41,11 @@ export function AddToCart({ product, selection, size = "md", label = "Add to car
       variant="solid"
       size={size}
       className={className}
-      onClick={() => {
+      onClick={(event) => {
         cart.add(product, selection);
         setAdded((n) => n + 1);
+        const root = event.currentTarget.closest("[data-fly-root]");
+        flyToCart(root?.querySelector(".media"), resolveVariant(product, selection).image);
       }}
       aria-label={`${label}: ${product.name}${picked ? ` (${picked})` : ""}`}
     >

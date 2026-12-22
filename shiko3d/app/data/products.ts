@@ -109,9 +109,10 @@ export const categories: Category[] = [
     blurb: "Somewhere for your pens to live.",
   },
   {
+    // A section with no products shows as a "coming soon" tile at the end of the shop.
     id: "more",
     title: "More soon",
-    emptyText: "Nothing here yet. Check back soon.",
+    emptyText: "More prints are on the way.",
   },
 ];
 

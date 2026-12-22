@@ -1,8 +1,9 @@
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { radii } from "~/config/theme";
 import { cart, cartCount, cartLines, MAX_QTY, useCart } from "~/lib/cart";
 import { checkoutTarget } from "~/lib/checkout";
 import { formatPrice } from "~/lib/format";
+import { useDialog } from "~/lib/useDialog";
 import { Button } from "~/components/Button/Button";
 import { MediaFrame } from "~/components/MediaFrame/MediaFrame";
 import "./Cart.css";
@@ -19,18 +20,14 @@ export function CartDrawer() {
   const count = cartCount(items);
   const target = checkoutTarget(lines);
 
-  useEffect(() => {
-    const dialog = ref.current;
-    if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
-    if (!open && dialog.open) dialog.close();
-  }, [open]);
+  const { onCancel } = useDialog(ref, open, cart.close);
 
   return (
     <dialog
       ref={ref}
       className="cartd"
       aria-labelledby="cartd-title"
+      onCancel={onCancel}
       onClose={(event) => {
         if (event.target === event.currentTarget) cart.close();
       }}

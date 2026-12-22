@@ -63,7 +63,9 @@
     inset 0 0 0 2px rgb(13 43 107 / 0.12),
     0 0 0 3px var(--c-white),
     0 0 0 3px transparent;
-  transition: box-shadow 160ms ease, transform 160ms ease;
+  transition:
+    box-shadow var(--dur-quick) var(--ease-soft),
+    transform var(--dur-quick) var(--ease);
 }
 .opick__choice:hover .opick__swatch {
   transform: scale(1.08);
@@ -88,7 +90,9 @@
   line-height: 1.2;
   color: var(--c-navy);
   --sq-fill: var(--c-mist);
-  transition: color 160ms ease;
+  transition:
+    color var(--dur-quick) var(--ease-soft),
+    scale 140ms var(--ease);
 }
 .opick__choice:hover .opick__pill {
   --sq-fill: var(--c-sky-soft);
@@ -102,8 +106,19 @@
   stroke-width: 6px;
 }
 
+/* A little press while choosing. */
+.opick__choice:active .opick__swatch {
+  transform: scale(0.92);
+}
+.opick__choice:active .opick__pill,
+.opick__choice--box:active .opick__box {
+  scale: 0.96;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .opick__swatch {
+  .opick__swatch,
+  .opick__pill,
+  .opick__box {
     transition: none;
   }
 }
@@ -125,6 +140,7 @@
   --sq-fill: var(--c-mist);
   --sq-stroke: transparent;
   --sq-stroke-width: 3px;
+  transition: scale 140ms var(--ease);
 }
 .opick__choice--box:hover .opick__box {
   --sq-fill: var(--c-sky-soft);

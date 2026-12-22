@@ -11,6 +11,9 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   --sq-fill: var(--c-mist);
+  transition:
+    color var(--dur-quick) var(--ease-soft),
+    transform 140ms var(--ease);
 }
 
 .btn--sm {

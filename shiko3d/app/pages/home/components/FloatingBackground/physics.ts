@@ -22,19 +22,22 @@ export type PhysicsSettings = {
   longPressMs: number;
   /** A quick tap makes the item hop. */
   tapHop: boolean;
+  /** Swiping the mouse quickly through an item nudges it along. Slow moves don't, so grabbing still works. */
+  brush: boolean;
 };
 
 export const defaultPhysics: PhysicsSettings = {
   gravity: 0,
-  bounciness: 0.85,
-  airFriction: 0.012,
-  idleDrift: 0.6,
-  launchSpeed: 3,
-  maxSpeed: 42,
-  throwBoost: 1.15,
+  bounciness: 0.55,
+  airFriction: 0.02,
+  idleDrift: 0.45,
+  launchSpeed: 2.4,
+  maxSpeed: 34,
+  throwBoost: 1,
   grabStiffness: 0.2,
   longPressMs: 450,
   tapHop: true,
+  brush: true,
 };
 
 /** The bits of a pointer event the world needs. React's PointerEvent fits. */
@@ -85,10 +88,22 @@ const STEP = 1000 / 60;
 const WALL = 1000;
 const LONG = 40000;
 const MOVE_TOLERANCE = 8;
+/** Mouse speed (px per ms) a pass needs before it counts as a swipe that nudges things. */
+const BRUSH_SPEED = 0.7;
+/** How much of the swipe's speed an item picks up. */
+const BRUSH_PUSH = 0.3;
+/** An item can't be nudged again for this long (ms), so one swipe gives one push. */
+const BRUSH_COOLDOWN = 220;
+/** Top speed (px per step) a nudge can give. */
+const BRUSH_MAX = 11;
+/** Spin limit (radians per step). */
+const MAX_SPIN = 0.2;
 
 const rand = (min: number, max: number) => min + Math.random() * (max - min);
 const clamp = (v: number, min: number, max: number) => (min > max ? (min + max) / 2 : Math.min(max, Math.max(min, v)));
-const overlaps = (a: Rect, b: Rect) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+const overlapArea = (a: Rect, b: Rect) =>
+  Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) *
+  Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
 
 /**
  * Builds the physics world and keeps the DOM in sync with it. Items are real
@@ -96,7 +111,7 @@ const overlaps = (a: Rect, b: Rect) => a.left < b.right && a.right > b.left && a
  * their CSS transform is set from their body's position and angle.
  */
 export function createWorld<T>(M: typeof MatterJS, o: WorldOptions<T>): WorldController {
-  const { Engine, Bodies, Body, Composite, Constraint } = M;
+  const { Engine, Bodies, Body, Composite, Constraint, Query } = M;
   const s = o.settings;
   const engine = Engine.create();
   engine.gravity.y = s.gravity;
@@ -145,29 +160,36 @@ export function createWorld<T>(M: typeof MatterJS, o: WorldOptions<T>): WorldCon
   buildObstacles();
 
   // Items: spawn each one somewhere free, so they don't start inside each other, an obstacle or the title.
-  const taken = rectsOf([...o.obstacles, ...o.keepClear]);
+  // When the screen is too full for that, take the spot that covers the least, and the title least of all.
+  const blocked = rectsOf([...o.obstacles, ...o.keepClear]).map((rect) => ({ rect, weight: 4 }));
   const spawnPoint = (w: number, h: number) => {
-    let x = 0;
-    let y = 0;
-    for (let attempt = 0; attempt < 60; attempt++) {
-      x = rand(w / 2, Math.max(w / 2, width - w / 2));
-      y = rand(h / 2, Math.max(h / 2, height - h / 2));
+    let best = { x: width / 2, y: height / 2, cost: Infinity };
+    for (let attempt = 0; attempt < 120 && best.cost > 0; attempt++) {
+      const x = rand(w / 2, Math.max(w / 2, width - w / 2));
+      const y = rand(h / 2, Math.max(h / 2, height - h / 2));
       const rect = { left: x - w / 2 - 10, top: y - h / 2 - 10, right: x + w / 2 + 10, bottom: y + h / 2 + 10 };
-      if (!taken.some((t) => overlaps(t, rect))) {
-        taken.push(rect);
-        break;
-      }
+      const cost = blocked.reduce((sum, b) => sum + overlapArea(b.rect, rect) * b.weight, 0);
+      if (cost < best.cost) best = { x, y, cost };
     }
-    return { x, y };
+    blocked.push({
+      rect: { left: best.x - w / 2 - 10, top: best.y - h / 2 - 10, right: best.x + w / 2 + 10, bottom: best.y + h / 2 + 10 },
+      weight: 1,
+    });
+    return best;
   };
 
-  const entries: Entry<T>[] = [];
-  for (const item of o.items) {
+  const sized = o.items.flatMap((item) => {
     const el = o.elements.get(item.id);
-    if (!el) continue;
-    const w = el.offsetWidth;
-    const h = el.offsetHeight;
-    const { x, y } = spawnPoint(w, h);
+    return el ? [{ item, el, w: el.offsetWidth, h: el.offsetHeight }] : [];
+  });
+  // Biggest first: they're the hardest to fit once the screen fills up.
+  const spots = new Map(
+    [...sized].sort((a, b) => b.w * b.h - a.w * a.h).map((s) => [s.item.id, spawnPoint(s.w, s.h)] as const),
+  );
+
+  const entries: Entry<T>[] = [];
+  for (const { item, el, w, h } of sized) {
+    const { x, y } = spots.get(item.id)!;
     const options = {
       restitution: s.bounciness,
       frictionAir: s.airFriction,
@@ -221,7 +243,7 @@ export function createWorld<T>(M: typeof MatterJS, o: WorldOptions<T>): WorldCon
           Body.setVelocity(b, { x: b.velocity.x * k, y: b.velocity.y * k });
         }
       }
-      if (Math.abs(b.angularVelocity) > 0.3) Body.setAngularVelocity(b, Math.sign(b.angularVelocity) * 0.3);
+      if (Math.abs(b.angularVelocity) > MAX_SPIN) Body.setAngularVelocity(b, Math.sign(b.angularVelocity) * MAX_SPIN);
     }
   };
 
@@ -280,6 +302,48 @@ export function createWorld<T>(M: typeof MatterJS, o: WorldOptions<T>): WorldCon
   resize.observe(o.container);
   o.obstacles.forEach((el) => resize.observe(el));
 
+  // Brushing: a quick mouse swipe through an item gives it a push in the same direction.
+  // Slow moves don't, so reaching for something to grab never knocks it away.
+  const pointer = { x: 0, y: 0, vx: 0, vy: 0, t: -1 };
+  const lastNudge = new Map<MatterJS.Body, number>();
+  const bodies = entries.map((e) => e.body);
+  const onPointerMove = (event: PointerEvent) => {
+    if (event.pointerType !== "mouse") return;
+    const c = o.container.getBoundingClientRect();
+    const x = event.clientX - c.left;
+    const y = event.clientY - c.top;
+    const dt = event.timeStamp - pointer.t;
+    const fresh = pointer.t >= 0 && dt > 0 && dt < 80;
+    // Smoothed a little, so one jumpy event can't fling anything.
+    pointer.vx = fresh ? pointer.vx * 0.4 + ((x - pointer.x) / dt) * 0.6 : 0;
+    pointer.vy = fresh ? pointer.vy * 0.4 + ((y - pointer.y) / dt) * 0.6 : 0;
+    const from = { x: pointer.x, y: pointer.y };
+    pointer.x = x;
+    pointer.y = y;
+    pointer.t = event.timeStamp;
+
+    const speed = Math.hypot(pointer.vx, pointer.vy);
+    if (!fresh || !raf || drag || speed < BRUSH_SPEED) return;
+    if (x < 0 || y < 0 || x > width || y > height) return;
+    if (from.x === x && from.y === y) return;
+
+    const now = performance.now();
+    const scale = Math.min(1, BRUSH_MAX / (speed * STEP * BRUSH_PUSH));
+    for (const hit of Query.ray(bodies, from, { x, y }, 14)) {
+      const b = hit.bodyA;
+      if ((lastNudge.get(b) ?? -Infinity) > now - BRUSH_COOLDOWN) continue;
+      lastNudge.set(b, now);
+      const push = { x: pointer.vx * STEP * BRUSH_PUSH * scale, y: pointer.vy * STEP * BRUSH_PUSH * scale };
+      Body.setVelocity(b, { x: b.velocity.x * 0.35 + push.x, y: b.velocity.y * 0.35 + push.y });
+      // Hit off-centre, it spins a little, like flicking the corner of a card.
+      const e = byId.get(b.label);
+      const size = e ? Math.max(e.w, e.h) : 100;
+      const torque = ((x - b.position.x) * push.y - (y - b.position.y) * push.x) / (size * size);
+      Body.setAngularVelocity(b, Math.max(-MAX_SPIN, Math.min(MAX_SPIN, b.angularVelocity + torque * 0.6)));
+    }
+  };
+  if (s.brush && !o.reducedMotion) window.addEventListener("pointermove", onPointerMove, { passive: true });
+
   sync();
   entries.forEach((e) => (e.el.dataset.ready = ""));
   start();
@@ -302,8 +366,8 @@ export function createWorld<T>(M: typeof MatterJS, o: WorldOptions<T>): WorldCon
     if (e.el.hasPointerCapture(d.pointerId)) e.el.releasePointerCapture(d.pointerId);
     const b = e.body;
     if (allowTap && s.tapHop && !d.moved && performance.now() - d.startTime < 300) {
-      Body.setVelocity(b, { x: rand(-2.5, 2.5), y: -6 });
-      Body.setAngularVelocity(b, rand(-0.15, 0.15));
+      Body.setVelocity(b, { x: rand(-1.8, 1.8), y: -4.5 });
+      Body.setAngularVelocity(b, rand(-0.1, 0.1));
     } else {
       Body.setVelocity(b, { x: b.velocity.x * s.throwBoost, y: b.velocity.y * s.throwBoost });
     }
@@ -323,7 +387,8 @@ export function createWorld<T>(M: typeof MatterJS, o: WorldOptions<T>): WorldCon
         pointB: { x: p.x - e.body.position.x, y: p.y - e.body.position.y },
         length: 0.01,
         stiffness: s.grabStiffness,
-        damping: 0.08,
+        // Damped, so a held item follows the pointer without wobbling around it.
+        damping: 0.22,
       });
       Composite.add(world, constraint);
       e.el.dataset.dragging = "";
@@ -368,6 +433,7 @@ export function createWorld<T>(M: typeof MatterJS, o: WorldOptions<T>): WorldCon
       drag = null;
       visibility.disconnect();
       resize.disconnect();
+      window.removeEventListener("pointermove", onPointerMove);
       Composite.clear(world, false, true);
       Engine.clear(engine);
       for (const e of entries) {

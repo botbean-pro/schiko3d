@@ -2,11 +2,11 @@ import { useState } from "react";
 import type { CSSProperties } from "react";
 import { radii } from "~/config/theme";
 import type { Product } from "~/data/products";
+import { formatPrice } from "~/lib/format";
 import { priceRange, productPhotos, resolveVariant } from "~/lib/variants";
 import { AddToCart } from "~/components/AddToCart/AddToCart";
 import { Button } from "~/components/Button/Button";
 import { MediaFrame } from "~/components/MediaFrame/MediaFrame";
-import { Price } from "~/components/Price/Price";
 import { Squircle } from "~/components/Squircle/Squircle";
 import "./ProductCard.css";
 
@@ -27,12 +27,14 @@ function allSoldOut(product: Product) {
 }
 
 /**
- * One product: photo, name, one-liner, price and Add. Clicking anywhere but Add calls onOpen.
- * Products with options (color, style) get a "Choose" button that opens the popup to pick one.
+ * One product: photo with a price sticker, name, one-liner and Add. Clicking
+ * anywhere but Add calls onOpen. Products with options (color, style) get a
+ * "Choose" button that opens the popup to pick one.
  */
 export function ProductCard({ product, onOpen, headingLevel = 4, className }: ProductCardProps) {
   const Heading = `h${headingLevel}` as const;
   const hasOptions = Boolean(product.options?.length);
+  const soldOut = allSoldOut(product);
   // Hovering the card flicks through one photo of each variant (or all the photos, if it has no variants).
   const covers = productPhotos(product).map((p) => p.image);
   const images = covers.length > 1 ? covers : resolveVariant(product).images;
@@ -42,8 +44,9 @@ export function ProductCard({ product, onOpen, headingLevel = 4, className }: Pr
   return (
     <Squircle
       as="article"
-      className={`pcard${className ? ` ${className}` : ""}`}
+      className={`pcard${soldOut ? " pcard--soldout" : ""}${className ? ` ${className}` : ""}`}
       radius={radii.xl}
+      data-fly-root=""
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
     >
@@ -55,7 +58,13 @@ export function ProductCard({ product, onOpen, headingLevel = 4, className }: Pr
           </button>
         </Heading>
         {product.blurb && <p className="pcard__blurb">{product.blurb}</p>}
-        {hasOptions && (
+      </div>
+      <p className="pcard__sticker">
+        {range.min !== range.max && <span className="pcard__from">from </span>}
+        <span className="pcard__amount">{formatPrice(range.min)}</span>
+      </p>
+      <div className="pcard__foot">
+        {hasOptions ? (
           <ul className="pcard__opts">
             {product.options!.map((option) =>
               option.kind === "color" ? (
@@ -68,7 +77,7 @@ export function ProductCard({ product, onOpen, headingLevel = 4, className }: Pr
                       style={{ "--swatch": c.swatch } as CSSProperties}
                     />
                   ))}
-                  <span className="pcard__sr">Colors: {option.choices.map((c) => c.name).join(", ")}</span>
+                  <span className="sr-only">Colors: {option.choices.map((c) => c.name).join(", ")}</span>
                 </li>
               ) : (
                 <li key={option.id} className="pcard__count">
@@ -77,11 +86,10 @@ export function ProductCard({ product, onOpen, headingLevel = 4, className }: Pr
               ),
             )}
           </ul>
+        ) : (
+          <span />
         )}
-      </div>
-      <div className="pcard__foot">
-        <Price className="pcard__price" price={range.min} from={range.min !== range.max} />
-        {hasOptions && !allSoldOut(product) ? (
+        {hasOptions && !soldOut ? (
           <Button variant="solid" size="sm" onClick={() => onOpen?.(product)} aria-label={`Choose options for ${product.name}`}>
             Choose
           </Button>

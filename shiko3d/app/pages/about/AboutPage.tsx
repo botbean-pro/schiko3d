@@ -1,5 +1,6 @@
 import { radii } from "~/config/theme";
 import { MediaFrame } from "~/components/MediaFrame/MediaFrame";
+import { PrintedText } from "~/components/PrintedText/PrintedText";
 import { Squircle } from "~/components/Squircle/Squircle";
 import { Wave } from "~/components/Shapes/Shapes";
 import { aboutContent, type AboutContent } from "./about.content";
@@ -12,7 +13,7 @@ export function AboutPage({ content = aboutContent }: { content?: AboutContent }
   return (
     <article className="about">
       <header className="about__hero">
-        <h1 className="about__title">{content.title}</h1>
+        <PrintedText as="h1" className="about__title" text={content.title} wobble={0.6} drop />
         {content.intro && <p className="about__intro">{content.intro}</p>}
         <Wave className="about__wave" height={64} wavelength={700} phase={0.8} />
       </header>

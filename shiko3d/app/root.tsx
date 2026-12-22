@@ -4,6 +4,9 @@ import type { Route } from "./+types/root";
 import { Footer } from "./components/Footer/Footer";
 import { Navbar } from "./components/Navbar/Navbar";
 import { CartDrawer } from "./components/Cart/CartDrawer";
+import { Button } from "./components/Button/Button";
+import { PrintedText } from "./components/PrintedText/PrintedText";
+import { introScript } from "./lib/intro";
 import "./app.css";
 
 export const links: Route.LinksFunction = () => [
@@ -21,11 +24,13 @@ export const links: Route.LinksFunction = () => [
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    // The intro script below may add data-boot to <html> before React loads.
+    <html lang="en" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="theme-color" content="#bfe0ff" />
+        <script dangerouslySetInnerHTML={{ __html: introScript }} />
         <Meta />
         <Links />
       </head>
@@ -53,27 +58,41 @@ export default function App() {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  let message = "Oops!";
-  let details = "An unexpected error occurred.";
+  const notFound = isRouteErrorResponse(error) && error.status === 404;
+  let details = "Something went wrong on our side. Try again in a moment.";
   let stack: string | undefined;
 
-  if (isRouteErrorResponse(error)) {
-    message = error.status === 404 ? "404" : "Error";
-    details = error.status === 404 ? "This page doesn't exist." : error.statusText || details;
+  if (isRouteErrorResponse(error) && !notFound) {
+    details = error.statusText || details;
   } else if (import.meta.env.DEV && error && error instanceof Error) {
     details = error.message;
     stack = error.stack;
   }
 
-  return (
+  const page = (
     <main className="page-error">
-      <h1>{message}</h1>
-      <p>{details}</p>
+      <PrintedText as="h1" className="page-error__title" text={notFound ? "404" : "Oops"} drop />
+      <p>{notFound ? "This page didn't print. The link may be old or have a typo." : details}</p>
+      <Button to="/#shop" variant="solid" size="lg">
+        Go to the shop
+      </Button>
       {stack && (
         <pre>
           <code>{stack}</code>
         </pre>
       )}
     </main>
+  );
+
+  // A missing page keeps the usual top bar and footer. Other errors stay bare, in case those are what broke.
+  return notFound ? (
+    <>
+      <Navbar />
+      {page}
+      <Footer />
+      <CartDrawer />
+    </>
+  ) : (
+    page
   );
 }
