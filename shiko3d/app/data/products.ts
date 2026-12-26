@@ -7,7 +7,7 @@ import { photos } from "./photos";
  * the README there, and photos.ts). Until a photo exists, the site shows a
  * striped placeholder.
  *
- * PRICES BELOW ARE PLACEHOLDERS. Set the real ones before going live.
+ * PRICES MARKED "placeholder" ARE NOT REAL YET. Set the real ones before selling.
  */
 
 export type CategoryId = string;
@@ -189,12 +189,38 @@ export const products: Product[] = [
     id: "hogwarts-pen-stand",
     name: "Hogwarts pen stand",
     category: "pen-stands",
-    price: 15, // placeholder
+    price: 400,
     blurb: "A castle for your pens.",
-    images: photos("hogwarts-pen-stand", "main"),
-    // To let people pick a color, add an option like the Harry Potter keychain's:
-    // options: [{ id: "color", label: "Color", kind: "color", choices: [{ id: "grey", name: "Grey", swatch: "#8a8f98" }] }],
-    floating: { size: 150, aspect: 1.15 },
+    options: [
+      {
+        // Numakers PLA Matte colors. Swatches are matched to photos of their prints.
+        id: "color",
+        label: "Color",
+        kind: "color",
+        choices: [
+          { id: "ice-blue", name: "Ice Blue", swatch: "#7ac3be" },
+          { id: "black", name: "Black", swatch: "#2e3131" },
+          { id: "white", name: "White", swatch: "#e9e3da" },
+          { id: "navy-blue", name: "Navy Blue", swatch: "#233c54" },
+          { id: "mint-green", name: "Mint Green", swatch: "#c9dcab" },
+          { id: "olive-green", name: "Olive Green", swatch: "#999c64" },
+        ],
+      },
+    ],
+    variants: {
+      // The colors with a `floatImage` are the ones that float in the hero.
+      "ice-blue": { images: photos("hogwarts-pen-stand", "main"), floatImage: photos("hogwarts-pen-stand", "main-cutout")[0] },
+      "navy-blue": { images: photos("hogwarts-pen-stand", "navy-blue"), floatImage: photos("hogwarts-pen-stand", "navy-blue-cutout")[0] },
+      "olive-green": { images: photos("hogwarts-pen-stand", "olive-green"), floatImage: photos("hogwarts-pen-stand", "olive-green-cutout")[0] },
+      black: { images: photos("hogwarts-pen-stand", "black") },
+      white: { images: photos("hogwarts-pen-stand", "white") },
+      "mint-green": { images: photos("hogwarts-pen-stand", "mint-green") },
+    },
+    details: [
+      { label: "Size", value: "110 × 115 × 150 mm" },
+      { label: "Material", value: "PLA Matte" },
+    ],
+    floating: { size: 150, aspect: 1.46, shape: "cutout" },
   },
 ];
 

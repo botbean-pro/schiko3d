@@ -12,14 +12,17 @@ photo is there, the site shows a striped placeholder.
 
 ## minecraft-keychains/
 
-| Option         | Files                                                       |
-| -------------- | ----------------------------------------------------------- |
-| Sword          | `sword-1.jpg`, `sword-2.jpg`, `sword-3.jpg`                 |
-| Pickaxe        | `pickaxe-1.jpg`, `pickaxe-2.jpg`, `pickaxe-3.jpg`           |
-| Axe            | `axe-1.jpg`, `axe-2.jpg`, `axe-3.jpg`                       |
-| Sword 3-pack   | `sword-3pack-1.jpg`, `sword-3pack-2.jpg`, `sword-3pack-3.jpg`       |
-| Pickaxe 3-pack | `pickaxe-3pack-1.jpg`, `pickaxe-3pack-2.jpg`, `pickaxe-3pack-3.jpg` |
-| Axe 3-pack     | `axe-3pack-1.jpg`, `axe-3pack-2.jpg`, `axe-3pack-3.jpg`             |
+| Option         | Files                                          |
+| -------------- | ---------------------------------------------- |
+| Sword          | `sword.jpg` (cover), `sword-4.jpg`             |
+| Pickaxe        | `pickaxe.jpg` (cover), `pickaxe-5.jpg`         |
+| Axe            | `axe.jpg` (cover), `axe-4.jpg`                 |
+| Sword 3-pack   | `sword-3pack.jpg`                              |
+| Pickaxe 3-pack | `pickaxe-3pack.jpg`                            |
+| Axe 3-pack     | `axe-3pack.jpg`                                |
+| Floating       | `sword-cutout.png`, `pickaxe-cutout.png`, `axe-cutout.png` |
+
+A file without a number comes first.
 
 ## harry-potter-keychain/
 
@@ -30,7 +33,15 @@ photo is there, the site shows a striped placeholder.
 
 ## hogwarts-pen-stand/
 
-`main-1.jpg`, `main-2.jpg`, ...
+| Color       | Files                                    |
+| ----------- | ---------------------------------------- |
+| Ice Blue    | `main-1.jpg` to `main-5.jpg`             |
+| Black       | `black-1.jpg` to `black-5.jpg`           |
+| White       | `white-1.jpg` to `white-5.jpg`           |
+| Navy Blue   | `navy-blue-1.jpg` to `navy-blue-5.jpg`   |
+| Mint Green  | `mint-green-1.jpg` to `mint-green-5.jpg` |
+| Olive Green | `olive-green-1.jpg` to `olive-green-5.jpg` |
+| Floating    | `main-cutout.png`, `navy-blue-cutout.png`, `olive-green-cutout.png` |
 
 ## Tips
 
